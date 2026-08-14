@@ -1,0 +1,14 @@
+.git/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.local
+data/
+plans/
+docs/
+tests/
+docker-compose.dev.yml
+README.md
