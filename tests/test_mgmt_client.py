@@ -56,6 +56,14 @@ async def test_paginated_response_walks_all_pages():
     assert calls == [1, 2, 3]
 
 
+async def test_null_page_count_treated_as_single_page():
+    client = build_client(
+        lambda request: httpx.Response(200, json={"items": [QUEUE], "page_count": None})
+    )
+    queues = await client.list_queues(None)
+    assert queues == [QUEUE]
+
+
 async def test_401_maps_to_credentials_hint():
     client = build_client(lambda request: httpx.Response(401, text="unauthorized"))
     with pytest.raises(MgmtApiError, match="monitoring"):

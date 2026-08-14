@@ -43,9 +43,12 @@ class ConfigService:
             return self._cached
         try:
             data = row["data"]
-            runtime = RuntimeConfig.model_validate(
-                json.loads(data) if isinstance(data, str) else data
-            )
+            stored = json.loads(data) if isinstance(data, str) else data
+            # contract: env defaults ⊕ DB overlay — keys missing from the stored doc
+            # (e.g. fields added after the row was written) fall back to ENV values,
+            # not to pydantic class defaults
+            merged = {**self._env_default.model_dump(), **stored}
+            runtime = RuntimeConfig.model_validate(merged)
             self._cached = EffectiveConfig(runtime, version=row["version"], source="db")
         except (ValidationError, ValueError, TypeError) as exc:
             logger.error("app_config row invalid, running on env defaults: %s", exc)
@@ -54,9 +57,12 @@ class ConfigService:
         return self._cached
 
     async def save(self, overlay: dict, updated_by: str, expected_version: int) -> EffectiveConfig:
-        """Validate + persist. Unknown/secret keys in overlay are dropped by the model.
+        """Merge-patch semantics: overlay keys are applied on top of the CURRENT effective
+        config, so a partial save never silently resets unrelated fields to defaults.
+        Unknown/secret keys in overlay are dropped by the model.
         Raises ConfigConflict when expected_version is stale."""
-        runtime = RuntimeConfig.model_validate(overlay)
+        merged = {**self._cached.runtime.model_dump(), **overlay}
+        runtime = RuntimeConfig.model_validate(merged)
         new_version = await self._repo.save(runtime.model_dump(), expected_version, updated_by)
         if new_version is None:
             raise ConfigConflict(

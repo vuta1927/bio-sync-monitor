@@ -72,7 +72,12 @@ async def lifespan(app: FastAPI):
         with suppress(asyncio.CancelledError):
             await task
     await client.aclose()
-    await pool.close()
+    try:
+        # a leaked/unreleased connection would make close() wait forever
+        await asyncio.wait_for(pool.close(), timeout=10)
+    except Exception:
+        logger.warning("pool close timed out; terminating connections")
+        pool.terminate()
     logger.info("shutdown complete")
 
 

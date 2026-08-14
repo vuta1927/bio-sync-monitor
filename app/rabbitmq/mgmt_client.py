@@ -75,7 +75,11 @@ class RabbitMgmtClient:
                 queues.extend(payload)
                 break
             queues.extend(payload.get("items", []))
-            if page >= int(payload.get("page_count", 1)):
+            try:
+                page_count = int(payload.get("page_count") or 1)
+            except (TypeError, ValueError):
+                page_count = 1
+            if page >= page_count:
                 break
             page += 1
         return queues

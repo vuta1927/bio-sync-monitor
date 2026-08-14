@@ -72,14 +72,34 @@ class PollService:
             await asyncio.wait_for(self._stop.wait(), timeout=seconds)
 
     async def run_forever(self) -> None:
-        conn = await self._pool.acquire()
+        conn: asyncpg.Connection | None = None
         try:
             while not self._stop.is_set():
-                if await conn.fetchval("SELECT pg_try_advisory_lock($1)", ADVISORY_LOCK_ID):
-                    break
-                logger.warning("another instance owns polling; retrying in 30s")
-                await self._sleep(30)
-            while not self._stop.is_set():
+                if conn is None:
+                    try:
+                        conn = await self._pool.acquire()
+                    except Exception as exc:
+                        logger.warning("cannot acquire db connection for polling: %s", exc)
+                        await self._sleep(30)
+                        continue
+                # Re-verified EVERY cycle: a Postgres restart silently drops session
+                # locks, which would let a second instance poll concurrently. The lock
+                # is reentrant per session (count stacks); pg_advisory_unlock_all in
+                # the finally releases every level at once.
+                try:
+                    held = await conn.fetchval(
+                        "SELECT pg_try_advisory_lock($1)", ADVISORY_LOCK_ID
+                    )
+                except Exception:
+                    logger.warning("advisory-lock connection lost (db restart?); reacquiring")
+                    await self._safe_release(conn)
+                    conn = None
+                    await self._sleep(5)
+                    continue
+                if not held:
+                    logger.warning("another instance owns polling; retrying in 30s")
+                    await self._sleep(30)
+                    continue
                 cfg = await self._config_service.reload()
                 try:
                     await self.poll_once(cfg)
@@ -87,11 +107,20 @@ class PollService:
                     logger.exception("poll cycle crashed unexpectedly")
                 await self._sleep(cfg.poll_interval_seconds)
         finally:
-            with suppress(Exception):
-                await asyncio.shield(
-                    conn.fetchval("SELECT pg_advisory_unlock($1)", ADVISORY_LOCK_ID)
-                )
-            await self._pool.release(conn)
+            # cleanup must survive task cancellation (CancelledError is a BaseException,
+            # which contextlib.suppress(Exception) would NOT catch)
+            if conn is not None:
+                try:
+                    await asyncio.shield(conn.fetchval("SELECT pg_advisory_unlock_all()"))
+                except BaseException:
+                    logger.warning("advisory unlock skipped during shutdown")
+                await self._safe_release(conn)
+
+    async def _safe_release(self, conn: asyncpg.Connection) -> None:
+        try:
+            await asyncio.shield(self._pool.release(conn))
+        except BaseException:
+            logger.warning("connection release skipped during shutdown")
 
     async def poll_once(self, cfg: EffectiveConfig) -> PollResult:
         async with self._single_flight:

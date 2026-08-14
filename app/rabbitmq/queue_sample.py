@@ -19,22 +19,39 @@ class QueueSample:
     is_dlq: bool = False
 
 
+def _as_int(value: Any, default: int = 0) -> int:
+    # RabbitMQ emits explicit nulls for queues on down/unsynced nodes —
+    # one malformed queue must not abort the whole poll cycle
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _as_float(value: Any, default: float = 0.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def from_api(raw: dict[str, Any]) -> QueueSample:
     # message_stats is absent on queues with no traffic since node start
     stats = raw.get("message_stats") or {}
 
     def rate(key: str) -> float:
-        return float((stats.get(key) or {}).get("rate", 0.0))
+        return _as_float((stats.get(key) or {}).get("rate", 0.0))
 
+    publish = stats.get("publish")
     return QueueSample(
         vhost=raw.get("vhost", ""),
         name=raw.get("name", ""),
-        messages=int(raw.get("messages", 0)),
-        messages_ready=int(raw.get("messages_ready", 0)),
-        messages_unacked=int(raw.get("messages_unacknowledged", 0)),
-        consumers=int(raw.get("consumers", 0)),
+        messages=_as_int(raw.get("messages")),
+        messages_ready=_as_int(raw.get("messages_ready")),
+        messages_unacked=_as_int(raw.get("messages_unacknowledged")),
+        consumers=_as_int(raw.get("consumers")),
         publish_rate=rate("publish_details"),
         deliver_rate=rate("deliver_get_details"),
         ack_rate=rate("ack_details"),
-        publish_total=stats.get("publish"),
+        publish_total=None if publish is None else _as_int(publish),
     )

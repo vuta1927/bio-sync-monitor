@@ -9,11 +9,19 @@ class OverrideRepo:
     def __init__(self, pool: asyncpg.Pool):
         self._pool = pool
 
-    async def list_all(self) -> list[asyncpg.Record]:
-        return await self._pool.fetch(
+    async def list_all(self) -> list[dict]:
+        rows = await self._pool.fetch(
             "SELECT id, vhost, queue_pattern, rule, alerts_enabled, params, note, "
             "updated_at, updated_by FROM queue_rule_overrides ORDER BY id"
         )
+        out = []
+        for row in rows:
+            item = dict(row)
+            params = item.get("params")
+            # asyncpg returns jsonb as str by default — consumers get a decoded dict
+            item["params"] = json.loads(params) if isinstance(params, str) else (params or {})
+            out.append(item)
+        return out
 
     async def upsert(
         self,

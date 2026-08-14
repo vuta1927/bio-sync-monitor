@@ -86,6 +86,30 @@ async def test_save_drops_secret_and_unknown_keys():
     assert "bogus_key" not in stored
 
 
+async def test_partial_save_preserves_unrelated_fields():
+    """Merge-patch contract: a partial save must not reset other fields to defaults."""
+    svc, repo = service()
+    await svc.seed_if_absent()
+    await svc.reload()
+    await svc.save({"include_patterns": ["etc.*"]}, updated_by="admin", expected_version=1)
+    await svc.save({"poll_interval_seconds": 45}, updated_by="admin", expected_version=2)
+    cfg = await svc.reload()
+    assert cfg.poll_interval_seconds == 45
+    assert cfg.include_patterns == ["etc.*"]  # NOT reset to ["*"]
+
+
+async def test_reload_merges_env_defaults_for_missing_keys():
+    """Keys absent from the stored doc (e.g. fields added later) fall back to ENV
+    values, not pydantic class defaults."""
+    repo = FakeConfigRepo()
+    svc = ConfigService(repo, make_settings(queue_include_patterns="etc.*,billing.*"))
+    repo.row = {"data": json.dumps({"poll_interval_seconds": 45}), "version": 1,
+                "updated_at": None, "updated_by": "seed"}
+    cfg = await svc.reload()
+    assert cfg.poll_interval_seconds == 45  # from DB
+    assert cfg.include_patterns == ["etc.*", "billing.*"]  # from env, not ["*"]
+
+
 async def test_version_conflict_raises():
     svc, _ = service()
     await svc.seed_if_absent()

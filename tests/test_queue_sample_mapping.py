@@ -40,3 +40,14 @@ def test_partial_message_stats():
 def test_missing_counts_default_to_zero():
     s = from_api({"vhost": "/", "name": "sparse"})
     assert (s.messages, s.messages_ready, s.messages_unacked, s.consumers) == (0, 0, 0, 0)
+
+
+def test_explicit_nulls_do_not_crash():
+    # RabbitMQ emits nulls for queues on down/unsynced nodes
+    s = from_api({"vhost": "/", "name": "down-node", "messages": None,
+                  "messages_ready": None, "messages_unacknowledged": None,
+                  "consumers": None,
+                  "message_stats": {"publish": None, "publish_details": {"rate": None}}})
+    assert (s.messages, s.messages_ready, s.messages_unacked, s.consumers) == (0, 0, 0, 0)
+    assert s.publish_total is None
+    assert s.publish_rate == 0.0
