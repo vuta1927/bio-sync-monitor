@@ -1,6 +1,6 @@
 # System Architecture
 
-**Updated:** 2026-08-14 · Phase 1 (skeleton in place; poller/rules/alerting land in phases 2–4)
+**Updated:** 2026-08-14 · Phase 2 (poller + storage + runtime config live; rules/alerting land in phases 3–4)
 
 ```
                         ┌──────────────────────────────────────────────┐
@@ -23,9 +23,26 @@
 
 | File | Responsibility | Phase |
 |---|---|---|
-| `config.py` | `Settings` (env/.env, validated, cached) — single config source; secrets env-only | 1 |
-| `logging_setup.py` | UTC structured logging + secret redaction | 1 |
-| `main.py` | app factory, lifespan (attach point for DB pool + poll task), `/healthz` | 1 |
+| `config/settings.py` | `Settings` (env/.env, validated, cached); secrets env-only via SecretStr | 1 |
+| `config/runtime_model.py` | `RuntimeConfig` (DB-editable, structurally secret-free) + `EffectiveConfig` snapshot | 2 |
+| `config/config_service.py` | env defaults ⊕ DB overlay, optimistic versioning, degrade-not-crash | 2 |
+| `logging_setup.py` | UTC structured logging + secret redaction (keys, SecretStr, URL userinfo) | 1 |
+| `db/migrate.py` + `db/migrations/*.sql` | versioned idempotent migration runner | 2 |
+| `db/repositories/*` | asyncpg repos: snapshots, queue_state, poll_runs, app_config, overrides | 2 |
+| `rabbitmq/mgmt_client.py` | Management API client: %2F encoding, columns=, pagination, typed errors | 2 |
+| `rabbitmq/queue_sample.py` + `queue_filter.py` | defensive payload mapping; glob/exact selection + DLQ flagging | 2 |
+| `poller/poll_service.py` | poll loop, advisory lock, single-flight, `PollResult` seam for rules | 2 |
+| `poller/retention_service.py` | daily snapshot/state retention cleanup | 2 |
+| `main.py` | app factory, lifespan wiring (pool → migrations → config → tasks), `/healthz` | 1–2 |
+
+## Data flow (implemented)
+
+Every `poll_interval_seconds` (runtime config, hot-reloadable): reload `EffectiveConfig` →
+fetch `/api/queues` per vhost → map + filter → append `queue_snapshots`, upsert `queue_state`,
+record `poll_runs` → `PollResult{cfg, samples, previous}` awaits the phase-3 rule engine.
+
+Dev note: host may run a native Postgres on 5432 — dev compose maps container Postgres to
+`127.0.0.1:15432` (also dodges Windows/Hyper-V excluded port ranges 55xxx).
 
 ## Key decisions
 

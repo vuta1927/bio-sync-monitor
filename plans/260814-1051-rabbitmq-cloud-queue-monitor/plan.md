@@ -21,8 +21,8 @@ Greenfield Python service. Polls **Cloud RabbitMQ Management HTTP API** only (no
 
 | # | Phase | Status | Effort | Link |
 |---|-------|--------|--------|------|
-| 1 | Scaffolding, config, dev env | In Progress | 3h | [phase-01](./phase-01-scaffolding-config-devenv.md) |
-| 2 | Mgmt API client, DB schema, poller, config service | Pending | 7.5h | [phase-02](./phase-02-management-api-client-and-storage.md) |
+| 1 | Scaffolding, config, dev env | Done | 3h | [phase-01](./phase-01-scaffolding-config-devenv.md) |
+| 2 | Mgmt API client, DB schema, poller, config service | Done | 7.5h | [phase-02](./phase-02-management-api-client-and-storage.md) |
 | 3 | Rule engine + DLQ events + per-queue overrides | Pending | 5h | [phase-03](./phase-03-rule-engine-and-dlq-events.md) |
 | 4 | Alert engine + Telegram channel | Pending | 7.5h | [phase-04](./phase-04-alert-engine-and-telegram.md) |
 | 5 | Dashboard + reports + Config screen | Pending | 9h | [phase-05](./phase-05-dashboard-and-reports.md) |

@@ -1,7 +1,7 @@
-"""Health endpoint + startup logging redaction."""
-
+"""Health endpoint (no-lifespan mode) + startup config-dump redaction."""
 
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from app import __version__
 from app.config import get_settings
@@ -17,40 +17,32 @@ REQUIRED_ENV = {
 }
 
 
-def _client(monkeypatch) -> TestClient:
-    for key, value in REQUIRED_ENV.items():
-        monkeypatch.setenv(key, value)
-    get_settings.cache_clear()
-    return TestClient(create_app())
-
-
-def test_healthz_ok(monkeypatch):
-    with _client(monkeypatch) as client:
-        response = client.get("/healthz")
+def test_healthz_ok_without_lifespan():
+    # lifespan (DB, poller) not started: healthz must still answer, not 500
+    client = TestClient(create_app())
+    response = client.get("/healthz")
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
     assert body["version"] == __version__
     assert body["uptime_s"] >= 0
+    assert "db_ok" not in body  # infra fields appear only once lifespan wired them
 
 
-# capsys (not caplog): configure_logging() replaces root handlers, which detaches
-# caplog's capture handler — the real stdout stream is what we assert on anyway.
-def test_startup_log_masks_secrets(monkeypatch, capsys):
+def test_startup_config_dump_masks_all_secrets(monkeypatch):
+    """Guards the exact expression lifespan logs: redact(settings.model_dump()).
+    Catches anyone adding a new plain-str secret field to Settings later."""
     for key, value in REQUIRED_ENV.items():
         monkeypatch.setenv(key, value)
     get_settings.cache_clear()
-    with TestClient(create_app()) as client:
-        client.get("/healthz")
-    out = capsys.readouterr().out
+    dumped = str(redact(get_settings().model_dump()))
+    get_settings.cache_clear()
     for secret in ("super-secret-value", "db-secret-in-dsn", "dash-secret-value"):
-        assert secret not in out
-    assert "***" in out
+        assert secret not in dumped
+    assert "***" in dumped
 
 
 def test_redact_masks_secret_keys_and_secretstr():
-    from pydantic import SecretStr
-
     out = redact(
         {
             "rabbitmq_password": SecretStr("x"),
@@ -71,7 +63,5 @@ def test_redact_scrubs_url_userinfo_regardless_of_key():
 
 
 def test_redact_keeps_empty_secrets_visible_as_empty():
-    from pydantic import SecretStr
-
     assert redact({"smtp_password": ""})["smtp_password"] == ""
     assert redact({"smtp_password": SecretStr("")})["smtp_password"] == ""
