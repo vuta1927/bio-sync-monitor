@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}bio-queue-monitor{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><b>bio-queue-monitor</b><small>RabbitMQ Cloud</small></div>
+  <nav class="nav">
+    <a href="/" class="{{ 'active' if active == 'overview' }}">🏠 Tổng quan</a>
+    <a href="/queues" class="{{ 'active' if active == 'queues' }}">📬 Queues</a>
+    <a href="/dlq" class="{{ 'active' if active == 'dlq' }}">☠️ DLQ Events</a>
+    <a href="/alerts" class="{{ 'active' if active == 'alerts' }}">🔔 Cảnh báo</a>
+    <a href="/reports" class="{{ 'active' if active == 'reports' }}">📊 Báo cáo</a>
+    <a href="/config" class="{{ 'active' if active == 'config' }}">⚙️ Cấu hình</a>
+  </nav>
+  <div class="conn-status">
+    <div><span class="dot {{ 'ok' if last_poll_ok else 'crit' }}"></span>{{ mgmt_url }}</div>
+    <div style="margin-top:4px">Poll cuối: {{ last_poll_at | fmt_dt(tz) }} · chu kỳ {{ poll_interval_seconds }}s</div>
+  </div>
+</aside>
+<div class="main">
+{% block content %}{% endblock %}
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

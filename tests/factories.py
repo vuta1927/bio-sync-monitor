@@ -89,3 +89,19 @@ class FakeAlertRepo:
 
     async def list_history(self, limit: int = 200) -> list[AlertRow]:
         return sorted(self.rows.values(), key=lambda r: r.first_seen, reverse=True)[:limit]
+
+    def _filtered(self, state: str | None, rule: str | None) -> list[AlertRow]:
+        rows = self.rows.values()
+        if state is not None:
+            rows = [r for r in rows if r.state == state]
+        if rule is not None:
+            rows = [r for r in rows if r.rule == rule]
+        return sorted(rows, key=lambda r: r.first_seen, reverse=True)
+
+    async def list_filtered(
+        self, *, state: str | None, rule: str | None, limit: int, offset: int
+    ) -> list[AlertRow]:
+        return self._filtered(state, rule)[offset : offset + limit]
+
+    async def count_filtered(self, *, state: str | None, rule: str | None) -> int:
+        return len(self._filtered(state, rule))

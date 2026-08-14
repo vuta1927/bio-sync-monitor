@@ -1,0 +1,34 @@
+<table id="queue-table">
+  <thead><tr>
+    <th data-sort="queue">Queue</th><th>Loại</th><th>Trạng thái</th>
+    <th class="num" data-sort="messages_ready">Ready</th>
+    <th class="num" data-sort="messages_unacked">Unacked</th>
+    <th class="num" data-sort="consumers">Consumers</th>
+    <th class="num" data-sort="publish_rate">Publish /s</th>
+    <th class="num" data-sort="deliver_rate">Deliver /s</th>
+  </tr></thead>
+  <tbody>
+  {% for q in queues %}
+    <tr>
+      <td><div class="qname">{{ q.queue }}</div><div class="vhost">{{ q.vhost }}</div></td>
+      <td>{% if q.is_dlq %}<span class="pill info"><span class="d"></span>DLQ</span>{% else %}<span class="pill muted">queue</span>{% endif %}</td>
+      <td>
+        {% if not q.is_dlq and q.consumers == 0 and q.messages_ready > 0 %}
+          <span class="pill crit"><span class="d"></span>0 consumer</span>
+        {% elif q.is_dlq and q.messages > 0 %}
+          <span class="pill warn"><span class="d"></span>có tồn ({{ q.messages }})</span>
+        {% else %}
+          <span class="pill ok"><span class="d"></span>Bình thường</span>
+        {% endif %}
+      </td>
+      <td class="num" style="{{ 'color:var(--crit);font-weight:700' if not q.is_dlq and q.consumers == 0 and q.messages_ready > 0 }}">{{ q.messages_ready }}</td>
+      <td class="num">{{ q.messages_unacked }}</td>
+      <td class="num" style="{{ 'color:var(--crit);font-weight:700' if not q.is_dlq and q.consumers == 0 and q.messages_ready > 0 }}">{{ q.consumers }}</td>
+      <td class="num">{{ "%.1f"|format(q.publish_rate) }}</td>
+      <td class="num">{{ "%.1f"|format(q.deliver_rate) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:24px">Chưa có dữ liệu — chờ chu kỳ poll đầu tiên</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

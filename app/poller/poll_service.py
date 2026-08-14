@@ -166,6 +166,13 @@ class PollService:
                         await self._dispatcher.enqueue(notifications)
             return result
 
+    async def trigger_manual(self) -> PollResult | None:
+        """For the dashboard's "poll now" button. Returns None (caller ⇒ 409)
+        if a poll is already in flight, rather than queuing behind it."""
+        if self._single_flight.locked():
+            return None
+        return await self.poll_once(self._config_service.get())
+
     async def _fetch_and_persist(
         self, cfg: EffectiveConfig, ts: datetime, start: float
     ) -> PollResult:

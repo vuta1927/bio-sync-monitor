@@ -102,3 +102,21 @@ class AlertRepo:
             "SELECT * FROM alerts ORDER BY first_seen DESC LIMIT $1", limit
         )
         return [_row_to_alert(row) for row in rows]
+
+    async def list_filtered(
+        self, *, state: str | None, rule: str | None, limit: int, offset: int
+    ) -> list[AlertRow]:
+        rows = await self._pool.fetch(
+            "SELECT * FROM alerts WHERE ($1::text IS NULL OR state = $1) "
+            "AND ($2::text IS NULL OR rule = $2) "
+            "ORDER BY first_seen DESC LIMIT $3 OFFSET $4",
+            state, rule, limit, offset,
+        )
+        return [_row_to_alert(row) for row in rows]
+
+    async def count_filtered(self, *, state: str | None, rule: str | None) -> int:
+        return await self._pool.fetchval(
+            "SELECT count(*) FROM alerts WHERE ($1::text IS NULL OR state = $1) "
+            "AND ($2::text IS NULL OR rule = $2)",
+            state, rule,
+        )

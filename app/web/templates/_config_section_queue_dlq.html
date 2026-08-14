@@ -1,0 +1,27 @@
+<div class="card">
+  <div class="card-head"><h3>📬 Queue &amp; DLQ</h3><span class="hint">pattern dạng glob, phân tách bởi dấu phẩy</span></div>
+  <div class="card-body">
+    <div class="form-grid">
+      <div class="flabel">Tự động phát hiện queue<small>tắt = chỉ theo dõi tên chính xác trong include patterns</small></div>
+      <div class="fctl">
+        <span class="toggle cfg-toggle {{ 'on' if cfg.auto_discover }}" data-field="auto_discover"></span>
+        <span class="unit">{{ 'Bật — theo dõi mọi queue khớp pattern' if cfg.auto_discover else 'Tắt — chỉ tên chính xác' }}</span>
+      </div>
+
+      <div class="flabel">Include patterns</div>
+      <div class="fctl"><input class="input cfg-field" data-field="include_patterns" data-type="list"
+        style="min-width:280px" value="{{ cfg.include_patterns | join(', ') }}"></div>
+
+      <div class="flabel">Exclude patterns</div>
+      <div class="fctl"><input class="input cfg-field" data-field="exclude_patterns" data-type="list"
+        style="min-width:280px" value="{{ cfg.exclude_patterns | join(', ') }}"></div>
+
+      <div class="flabel">Pattern nhận diện DLQ</div>
+      <div class="fctl"><input class="input cfg-field" data-field="dlq_patterns" data-type="list"
+        style="min-width:280px" value="{{ cfg.dlq_patterns | join(', ') }}"></div>
+    </div>
+    <div id="preview-strip" style="margin-top:14px;background:var(--primary-soft);border:1px solid #d7e4fc;border-radius:8px;padding:9px 14px;font-size:12px;display:flex;align-items:center;gap:10px">
+      <span>🔎</span><span id="preview-text">Đang tính…</span>
+    </div>
+  </div>
+</div>

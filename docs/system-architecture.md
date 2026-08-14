@@ -1,6 +1,6 @@
 # System Architecture
 
-**Updated:** 2026-08-14 · Phase 4 (alert engine + Telegram live; dashboard/config UI land in phase 5)
+**Updated:** 2026-08-14 · Phase 5 (dashboard + Config screen live; SMTP + Docker + docs land in phase 6)
 
 ```
                         ┌──────────────────────────────────────────────┐
@@ -46,7 +46,30 @@
 | `alerts/rate_limiter.py` | async token bucket (Telegram ~20/min) | 4 |
 | `alerts/channels/telegram_channel.py` | Bot API `sendMessage`, 429/retry_after handling, `target_override` for test-send | 4 |
 | `alerts/test_sender.py` | immediate test-send bypassing the batch buffer, 30s per-channel cooldown | 4 |
-| `main.py` | app factory, lifespan wiring (pool → migrations → config → rule engine → alerting → tasks), `/healthz` | 1–4 |
+| `web/auth.py` | router-level HTTP Basic auth (`compare_digest`), `/healthz` stays open | 5 |
+| `web/routes_pages.py` | 6 server-rendered pages (Jinja2, request-first `TemplateResponse` — Starlette 1.6 signature) | 5 |
+| `web/routes_api.py` | JSON API backing the pages; every list endpoint clamps limit/days server-side | 5 |
+| `web/routes_config.py` | Config screen API: GET/PUT config, override CRUD, preview-matches, test-connection, test-message | 5 |
+| `web/config_schemas.py` | `secrets_status` = `{configured, hint}` only — `RuntimeConfig` structurally excludes secrets | 5 |
+| `db/repositories/report_repo.py` | daily/weekly/top-queues/firing-minutes SQL, `AT TIME ZONE` local-day bucketing | 5 |
+| `main.py` | app factory, lifespan wiring (pool → migrations → config → rule engine → alerting → web → tasks), `/healthz` | 1–5 |
+
+## Dashboard (phase 5)
+
+- Server-rendered Jinja2 pages + vanilla JS (no framework, no CDN — `app.js`/`config.js` vendored)
+- `queue_state` gained `publish_rate`/`deliver_rate`/`ack_rate` columns (migration 005) — the
+  Queues page reads `queue_state` (O(queues)), not `queue_snapshots` (O(history)), so rates
+  needed to live on the compact table too
+- Config screen: merge-patch save (`PUT /api/config {data, version}`), optimistic concurrency
+  (409 on stale version), live matched-queues preview reusing the poller's own `queue_filter.select()`
+- **Known Starlette 1.6 gotcha**: `Jinja2Templates.TemplateResponse` takes `request` as the
+  first positional arg now (`(request, name, context)`), not the older `(name, context)` —
+  the old signature silently misassigns args (context becomes an unhashable "name") and raises
+  deep inside Jinja's template cache. Caught by `test_web_auth.py`, not by ruff/mypy.
+- EXPLAIN verified `dlq_events` filtered-by-queue queries use the composite index; `alerts`
+  ORDER BY first_seen correctly seq-scans at the current tiny row count (expected planner
+  behavior, not a bug) — a real 1M-row load benchmark was not performed (no test-data generator
+  built for this); revisit if a report page is ever observed to be slow in practice.
 
 ## Data flow (implemented)
 

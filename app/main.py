@@ -4,8 +4,10 @@ import asyncio
 import logging
 import time
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.alerts.channels.telegram_channel import TelegramChannel
@@ -24,6 +26,7 @@ from app.db.repositories.notification_repo import NotificationRepo
 from app.db.repositories.override_repo import OverrideRepo
 from app.db.repositories.poll_run_repo import PollRunRepo
 from app.db.repositories.queue_state_repo import QueueStateRepo
+from app.db.repositories.report_repo import ReportRepo
 from app.db.repositories.snapshot_repo import SnapshotRepo
 from app.logging_setup import configure_logging, redact
 from app.poller.poll_service import PollService
@@ -31,6 +34,9 @@ from app.poller.retention_service import RetentionService
 from app.rabbitmq.mgmt_client import RabbitMgmtClient
 from app.rules.engine import RuleEngine
 from app.rules.scrape_failure_tracker import ScrapeFailureTracker
+from app.web.routes_api import router as api_router
+from app.web.routes_config import router as config_router
+from app.web.routes_pages import router as pages_router
 
 logger = logging.getLogger("app.main")
 
@@ -55,15 +61,18 @@ async def lifespan(app: FastAPI):
         timeout_seconds=settings.poll_timeout_seconds,
         verify_tls=settings.rabbitmq_verify_tls,
     )
-    config_service = ConfigService(ConfigRepo(pool), settings)
+    config_repo = ConfigRepo(pool)
+    config_service = ConfigService(config_repo, settings)
     await config_service.seed_if_absent()
     await config_service.reload()
 
     snapshot_repo, state_repo = SnapshotRepo(pool), QueueStateRepo(pool)
     poll_run_repo = PollRunRepo(pool)
     override_repo = OverrideRepo(pool)
+    dlq_event_repo = DlqEventRepo(pool)
+    report_repo = ReportRepo(pool)
     scrape_tracker = ScrapeFailureTracker(await poll_run_repo.leading_failure_count())
-    rule_engine = RuleEngine(DlqEventRepo(pool), scrape_tracker)
+    rule_engine = RuleEngine(dlq_event_repo, scrape_tracker)
 
     alert_repo = AlertRepo(pool)
     notification_repo = NotificationRepo(pool)
@@ -98,7 +107,9 @@ async def lifespan(app: FastAPI):
         asyncio.create_task(dispatcher.run_forever(), name="dispatcher"),
     ]
     app.state.pool = pool
+    app.state.settings = settings
     app.state.config_service = config_service
+    app.state.config_repo = config_repo
     app.state.poll_service = poll_service
     app.state.mgmt_client = client
     app.state.dispatcher = dispatcher
@@ -107,6 +118,10 @@ async def lifespan(app: FastAPI):
     app.state.notification_repo = notification_repo
     app.state.channels = channels
     app.state.rate_limiters = rate_limiters
+    app.state.queue_state_repo = state_repo
+    app.state.dlq_event_repo = dlq_event_repo
+    app.state.override_repo = override_repo
+    app.state.report_repo = report_repo
 
     yield
 
@@ -133,6 +148,12 @@ def create_app() -> FastAPI:
     app = FastAPI(title="bio-queue-monitor", version=__version__, lifespan=lifespan)
     # fallback so /healthz never 500s even if lifespan didn't run (lifespan overwrites it)
     app.state.started_at = time.monotonic()
+
+    static_dir = Path(__file__).parent / "web" / "static"
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+    app.include_router(pages_router)
+    app.include_router(api_router)
+    app.include_router(config_router)
 
     @app.get("/healthz")
     async def healthz() -> dict:

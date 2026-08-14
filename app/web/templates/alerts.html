@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Cảnh báo · bio-queue-monitor{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>Cảnh báo</h1><div class="sub">Lịch sử alert + nhật ký gửi thông báo</div></div>
+</div>
+<div class="content">
+  <div class="grid" style="grid-template-columns:1.6fr 1fr">
+    <div class="card">
+      <div class="card-head"><h3>Danh sách alert</h3><span class="hint">{{ alerts|length }} gần nhất</span></div>
+      <table>
+        <thead><tr><th>Trạng thái</th><th>Rule / Đối tượng</th><th>Bắt đầu</th><th class="num">Notify</th></tr></thead>
+        <tbody>
+        {% for a in alerts %}
+          <tr style="{{ 'background:var(--crit-soft)' if a.state == 'firing' else ('background:var(--warn-soft)' if a.state == 'pending') }}">
+            <td>
+              {% if a.state == 'firing' %}<span class="pill crit"><span class="d"></span>FIRING</span>
+              {% elif a.state == 'pending' %}<span class="pill warn"><span class="d"></span>PENDING</span>
+              {% else %}<span class="pill ok"><span class="d"></span>RESOLVED</span>{% endif %}
+            </td>
+            <td><b>{{ a.rule }}</b><div class="qname" style="margin-top:2px">{{ a.queue }}</div><div class="vhost">{{ a.vhost }}</div></td>
+            <td class="num" style="text-align:left">{{ a.first_seen | fmt_dt(tz) }}</td>
+            <td class="num">{{ a.notify_count }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:24px">Chưa có alert nào</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Nhật ký gửi thông báo</h3></div>
+      <table>
+        <thead><tr><th>Thời gian</th><th>Kênh</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        {% for n in notifications %}
+          <tr>
+            <td style="font-size:11px">{{ n.ts | fmt_dt(tz) }}</td>
+            <td>{{ n.channel }}</td>
+            <td>{% if n.status == 'sent' %}<span class="pill ok"><span class="d"></span>sent</span>{% else %}<span class="pill crit"><span class="d"></span>failed</span>{% endif %}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="3" style="text-align:center;color:var(--text-3);padding:20px">Chưa có tin nào</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

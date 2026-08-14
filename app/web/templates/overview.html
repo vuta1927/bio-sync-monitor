@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan · bio-queue-monitor{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>Tổng quan</h1><div class="sub">Trạng thái đồng bộ RabbitMQ Cloud</div></div>
+  <div class="right">
+    <span class="pill {{ 'ok' if last_poll_ok else 'crit' }}"><span class="d"></span>{{ 'Poller OK' if last_poll_ok else 'Poller lỗi' }}</span>
+    <button class="btn" id="poll-now-btn" onclick="pollNow()">🔄 Poll ngay</button>
+  </div>
+</div>
+<div class="content">
+  <div class="grid kpis" style="margin-bottom:16px">
+    <div class="card kpi"><div class="label">Queue theo dõi</div><div class="value">{{ queue_count }}</div></div>
+    <div class="card kpi {{ 'crit' if active_alerts > 0 }}"><div class="label">Alert đang firing</div><div class="value">{{ active_alerts }}</div></div>
+    <div class="card kpi {{ 'warn' if pending_alerts > 0 }}"><div class="label">Alert pending</div><div class="value">{{ pending_alerts }}</div></div>
+    <div class="card kpi {{ 'warn' if dlq_today > 0 }}"><div class="label">DLQ events hôm nay</div><div class="value">{{ dlq_today }}</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Queue cần chú ý</h3><span class="hint">vi phạm rule tại thời điểm hiện tại</span></div>
+    {% if stuck_queues %}
+    <table>
+      <thead><tr><th>Queue</th><th class="num">Ready</th><th class="num">Consumers</th></tr></thead>
+      <tbody>
+      {% for q in stuck_queues %}
+        <tr><td><div class="qname">{{ q.queue }}</div><div class="vhost">{{ q.vhost }}</div></td>
+        <td class="num" style="color:var(--crit);font-weight:700">{{ q.messages_ready }}</td>
+        <td class="num" style="color:var(--crit);font-weight:700">{{ q.consumers }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="card-body" style="text-align:center;color:var(--text-3)">✅ Không có queue nào vi phạm rule</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Tất cả queue</h3></div>
+    <div id="queue-table-container">
+      {% include "_queue_table.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/app.js"></script>
+<script>startAutoRefresh('/api/queues');</script>
+{% endblock %}

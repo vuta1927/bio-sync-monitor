@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}DLQ Events · bio-queue-monitor{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>DLQ Events</h1><div class="sub">Nhật ký message vào Dead Letter Queue — 14 ngày qua</div></div>
+</div>
+<div class="content">
+  <div class="card">
+    <div class="card-head"><h3>Số message vào DLQ theo ngày</h3></div>
+    <table>
+      <thead><tr><th>Ngày</th><th class="num">Số event</th><th class="num">Tổng delta</th></tr></thead>
+      <tbody>
+      {% for d in daily_counts %}
+        <tr><td>{{ d.day | fmt_dt(tz) }}</td><td class="num">{{ d.events }}</td><td class="num">{{ d.total_delta }}</td></tr>
+      {% else %}
+        <tr><td colspan="3" style="text-align:center;color:var(--text-3);padding:20px">Chưa có dữ liệu</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Nhật ký sự kiện</h3><span class="hint">{{ events|length }} events gần nhất</span></div>
+    <table>
+      <thead><tr><th>Thời điểm</th><th>DLQ</th><th class="num">Msg mới (+)</th><th class="num">Tổng sau event</th><th>Phương thức</th></tr></thead>
+      <tbody>
+      {% for e in events %}
+        <tr>
+          <td>{{ e.ts | fmt_dt(tz) }}</td>
+          <td><div class="qname">{{ e.queue }}</div><div class="vhost">{{ e.vhost }}</div></td>
+          <td class="num" style="color:var(--crit);font-weight:700">+{{ e.delta }}</td>
+          <td class="num">{{ e.total_messages }}</td>
+          <td><span class="pill muted">{{ e.detect_method }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px">Chưa có event DLQ nào</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

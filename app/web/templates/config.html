@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Cấu hình · bio-queue-monitor{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>Cấu hình</h1><div class="sub">Thay đổi có hiệu lực từ chu kỳ poll kế tiếp, không cần restart</div></div>
+  <div class="right">Sửa lần cuối: {{ updated_at | fmt_dt(tz) }} bởi {{ updated_by }}</div>
+</div>
+<div class="content" id="config-root"
+     data-version="{{ version }}"
+     data-cfg="{{ cfg.model_dump_json() | e }}">
+
+  {% include "_config_section_connection.html" %}
+  {% include "_config_section_queue_dlq.html" %}
+  {% include "_config_section_rules.html" %}
+  {% include "_config_section_channels.html" %}
+
+  <div class="save-bar hidden" id="save-bar">
+    <span class="unsaved" id="unsaved-count"></span>
+    <button class="btn" id="discard-btn">Hủy thay đổi</button>
+    <button class="btn primary" id="save-btn">💾 Lưu cấu hình</button>
+  </div>
+  <div id="save-error" class="error-text"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="/static/config.js"></script>
+{% endblock %}
