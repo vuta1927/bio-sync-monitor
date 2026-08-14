@@ -78,6 +78,10 @@ def _format_duration(minutes: int) -> str:
 
 def _line_for(alert: AlertRow, is_repeat: bool) -> str:
     queue = html.escape(alert.queue or "", quote=False)
+    # vhost prefix disambiguates same-named queues across vhosts (e.g. /etc,
+    # /billing, /ops all monitored in the target deployment)
+    vhost = html.escape(alert.vhost or "", quote=False)
+    label = f"{vhost} {queue}" if vhost and vhost != "cluster" else queue
     annotations = alert.annotations or {}
 
     if alert.rule in ("no_consumer_backlog", "high_backlog"):
@@ -85,16 +89,16 @@ def _line_for(alert: AlertRow, is_repeat: bool) -> str:
         consumers = annotations.get("consumers", 0)
         started = alert.started_at or alert.first_seen
         minutes = max(0, int((_now_or(alert) - started).total_seconds() // 60))
-        line = f"• {queue} — {ready} msg chờ, {consumers} consumer, {minutes} phút"
+        line = f"• {label} — {ready} msg chờ, {consumers} consumer, {minutes} phút"
     elif alert.rule == "dlq_growth":
         total = annotations.get("total_messages", "?")
-        line = f"• {queue} — +{alert.event_total} msg (tổng {total})"
+        line = f"• {label} — +{alert.event_total} msg (tổng {total})"
     elif alert.rule == "monitor_scrape_failed":
         consecutive = annotations.get("consecutive", "?")
         last_error = html.escape(str(annotations.get("last_error", "")), quote=False)[:120]
         line = f"• RabbitMQ — {consecutive} lần lỗi liên tiếp: {last_error}"
     else:
-        line = f"• {queue}"
+        line = f"• {label}"
 
     return f"{line} (nhắc lại)" if is_repeat else line
 

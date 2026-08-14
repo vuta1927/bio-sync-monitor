@@ -10,11 +10,11 @@ NOW = datetime(2026, 8, 14, 3, 49, tzinfo=UTC)  # 10:49 +07
 
 
 def alert_row(
-    rule="no_consumer_backlog", queue="demo", state="firing",
+    rule="no_consumer_backlog", queue="demo", state="firing", vhost="/",
     annotations=None, event_total=0, first_seen=NOW, started_at=NOW,
 ) -> AlertRow:
     return AlertRow(
-        id=1, dedup_key=f"{rule}:/:{queue}", rule=rule, vhost="/", queue=queue,
+        id=1, dedup_key=f"{rule}:{vhost}:{queue}", rule=rule, vhost=vhost, queue=queue,
         state=state, severity="warning", first_seen=first_seen, started_at=started_at,
         last_seen=NOW, resolved_at=None, last_notified_at=None, notify_count=0,
         event_total=event_total, labels={}, annotations=annotations or {},
@@ -133,3 +133,22 @@ def test_repeat_interval_hours_still_shown_cleanly():
     notes = [Notification("firing", alert_row())]
     text = render(notes, NOW, repeat_interval_minutes=240)[0]
     assert "Nhắc lại sau 4h" in text
+
+
+def test_vhost_disambiguates_same_named_queue_across_vhosts():
+    notes = [
+        Notification("firing", alert_row(vhost="/etc", queue="orders")),
+        Notification("firing", alert_row(vhost="/billing", queue="orders")),
+    ]
+    text = render(notes, NOW, repeat_interval_minutes=240)[0]
+    assert "/etc orders" in text
+    assert "/billing orders" in text
+
+
+def test_cluster_scoped_alert_has_no_stray_vhost_prefix():
+    notes = [Notification("firing", alert_row(
+        rule="monitor_scrape_failed", vhost="cluster", queue="cluster",
+        annotations={"consecutive": 3, "last_error": "timeout"},
+    ))]
+    text = render(notes, NOW, repeat_interval_minutes=240)[0]
+    assert "• RabbitMQ — 3 lần lỗi liên tiếp: timeout" in text

@@ -22,6 +22,7 @@
 - **SMTP splits across both config tiers**: host/port/from/recipients are DB-editable; the password is env-only. The Config screen's SMTP card just stops being disabled — no new config plumbing if phases 02/05 held.
 - **Runtime config changes the upgrade story**: `app_config` survives redeploys, so a new image must tolerate an older config row (unknown keys ignored, missing keys fall back to env defaults). That is a forward/backward-compat contract worth an explicit test, not an assumption.
 - **Docs must state which settings are env vs UI** — otherwise operators will edit `.env`, restart, and wonder why the DB value still wins.
+- **Known gap from phase 04 review**: `dispatcher._flush_batch` computes `touch_notified` ids as a union across *all* channels, not per-channel — with only Telegram wired this was inert. Once SMTP exists, Telegram succeeding while SMTP fails in the same flush would still advance `last_notified_at`, silently suppressing SMTP's own retry until the next repeat interval. Decide here: either give `alerts` a per-channel notified marker, or accept "notified via any channel resets the repeat timer for all channels" as the documented behavior — do not let it stay an unexamined assumption.
 
 ## Requirements
 
