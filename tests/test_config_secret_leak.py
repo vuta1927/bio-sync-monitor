@@ -79,3 +79,12 @@ def test_unconfigured_secret_shows_empty_hint(monkeypatch):
     status = body["secrets_status"]["smtp_password"]
     assert status["configured"] is False
     assert status["hint"] == ""
+
+
+def test_dashboard_password_never_appears_in_secrets_status(monkeypatch):
+    """dashboard_password is the operator's OWN login credential, not a
+    channel secret the Config screen displays — even a hint would leak
+    part of it to any already-authenticated user."""
+    app = build_app_with_distinctive_secrets(monkeypatch)
+    body = auth_client(app).get("/api/config").json()
+    assert "dashboard_password" not in body["secrets_status"]

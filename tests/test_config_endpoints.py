@@ -173,3 +173,24 @@ def test_test_message_unknown_channel_404(monkeypatch):
         "/api/config/test-message", json={"channel": "carrier-pigeon"}
     )
     assert response.status_code == 404
+
+
+def test_test_connection_logs_actor(monkeypatch, caplog):
+    import logging
+    app = build_test_app(monkeypatch)
+    with caplog.at_level(logging.INFO, logger="app.web.config"):
+        auth_client(app).post("/api/config/test-connection")
+    assert "admin" in caplog.text
+
+
+def test_delete_override_logs_actor(monkeypatch, caplog):
+    import logging
+    app = build_test_app(monkeypatch)
+    client = auth_client(app)
+    override_id = client.post("/api/config/overrides", json={
+        "queue_pattern": "orders", "params": {},
+    }).json()["id"]
+    with caplog.at_level(logging.INFO, logger="app.web.config"):
+        client.delete(f"/api/config/overrides/{override_id}")
+    assert "admin" in caplog.text
+    assert str(override_id) in caplog.text

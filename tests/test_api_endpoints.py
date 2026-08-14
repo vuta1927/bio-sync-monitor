@@ -92,6 +92,24 @@ def test_poll_now_409_when_already_in_flight(monkeypatch):
     assert response.status_code == 409
 
 
+def test_poll_now_logs_actor(monkeypatch, caplog):
+    import logging
+    app = build_test_app(monkeypatch)
+
+    class Result:
+        ok = True
+        samples = []
+        error = None
+
+    async def trigger_manual():
+        return Result()
+    app.state.poll_service.trigger_manual = trigger_manual
+
+    with caplog.at_level(logging.INFO, logger="app.web.api"):
+        auth_client(app).post("/api/poll-now")
+    assert "admin" in caplog.text
+
+
 def test_alerts_endpoint_filters_by_state(monkeypatch):
     app = build_test_app(monkeypatch)
     from app.db.repositories.alert_repo import AlertRow

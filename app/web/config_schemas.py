@@ -60,11 +60,14 @@ def _hint(value: str) -> str:
 
 
 def build_secrets_status(settings: Settings) -> dict[str, SecretStatus]:
+    # dashboard_password is deliberately excluded: it's the operator's OWN
+    # login credential, not a channel/connection secret the Config screen's
+    # cards need to display status for (not part of the mockup's 4 sections),
+    # and even a partial hint would leak 4 chars of it to any logged-in user.
     fields = {
         "rabbitmq_password": settings.rabbitmq_password.get_secret_value(),
         "telegram_bot_token": settings.telegram_bot_token.get_secret_value(),
         "smtp_password": settings.smtp_password.get_secret_value(),
-        "dashboard_password": settings.dashboard_password.get_secret_value(),
     }
     return {
         name: SecretStatus(configured=bool(value), hint=_hint(value))

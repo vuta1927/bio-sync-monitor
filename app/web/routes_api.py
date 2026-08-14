@@ -4,6 +4,8 @@ Every list endpoint clamps limit/days server-side — a client asking for
 limit=99999 gets 500, not a full-table dump.
 """
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from app.db.repositories.alert_repo import AlertRepo
@@ -12,6 +14,8 @@ from app.db.repositories.notification_repo import NotificationRepo
 from app.db.repositories.queue_state_repo import CurrentQueueRow, QueueStateRepo
 from app.db.repositories.report_repo import ReportRepo
 from app.web.auth import require_auth
+
+logger = logging.getLogger("app.web.api")
 
 router = APIRouter(prefix="/api", dependencies=[Depends(require_auth)])
 
@@ -133,7 +137,8 @@ async def api_reports_firing_minutes(request: Request, days: int = Query(30)) ->
 
 
 @router.post("/poll-now")
-async def api_poll_now(request: Request) -> dict:
+async def api_poll_now(request: Request, actor: str = Depends(require_auth)) -> dict:
+    logger.info("manual poll triggered by %s", actor)
     result = await request.app.state.poll_service.trigger_manual()
     if result is None:
         raise HTTPException(status_code=409, detail="a poll is already in flight")

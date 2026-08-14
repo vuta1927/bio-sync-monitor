@@ -107,7 +107,7 @@ async def preview_matches(request: Request, body: PreviewMatchesRequest) -> dict
 
 
 @router.post("/test-connection")
-async def test_connection(request: Request) -> dict:
+async def test_connection(request: Request, actor: str = Depends(require_auth)) -> dict:
     # scoped to app.state (not a module-level global) — matches every other
     # piece of runtime state in this service and keeps test apps isolated
     state = request.app.state
@@ -116,6 +116,7 @@ async def test_connection(request: Request) -> dict:
     if last is not None and (now - last) < TEST_CONNECTION_COOLDOWN_S:
         raise HTTPException(status_code=429, detail="test connection is cooling down")
     state.last_test_connection_at = now
+    logger.info("test-connection triggered by %s", actor)
 
     client = state.mgmt_client
     start = time.monotonic()
@@ -184,10 +185,13 @@ async def update_override(
 
 
 @router.delete("/overrides/{override_id}")
-async def delete_override(request: Request, override_id: int) -> dict:
+async def delete_override(
+    request: Request, override_id: int, actor: str = Depends(require_auth)
+) -> dict:
     deleted = await request.app.state.override_repo.delete(override_id)
     if not deleted:
         raise HTTPException(status_code=404, detail="override not found")
+    logger.info("override %s deleted by %s", override_id, actor)
     return {"deleted": True}
 
 
