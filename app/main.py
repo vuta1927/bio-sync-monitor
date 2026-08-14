@@ -13,6 +13,8 @@ from app.config.config_service import ConfigService
 from app.db.migrate import run_migrations
 from app.db.pool import create_pool
 from app.db.repositories.config_repo import ConfigRepo
+from app.db.repositories.dlq_event_repo import DlqEventRepo
+from app.db.repositories.override_repo import OverrideRepo
 from app.db.repositories.poll_run_repo import PollRunRepo
 from app.db.repositories.queue_state_repo import QueueStateRepo
 from app.db.repositories.snapshot_repo import SnapshotRepo
@@ -20,6 +22,8 @@ from app.logging_setup import configure_logging, redact
 from app.poller.poll_service import PollService
 from app.poller.retention_service import RetentionService
 from app.rabbitmq.mgmt_client import RabbitMgmtClient
+from app.rules.engine import RuleEngine
+from app.rules.scrape_failure_tracker import ScrapeFailureTracker
 
 logger = logging.getLogger("app.main")
 
@@ -49,8 +53,13 @@ async def lifespan(app: FastAPI):
     await config_service.reload()
 
     snapshot_repo, state_repo = SnapshotRepo(pool), QueueStateRepo(pool)
+    poll_run_repo = PollRunRepo(pool)
+    override_repo = OverrideRepo(pool)
+    scrape_tracker = ScrapeFailureTracker(await poll_run_repo.leading_failure_count())
+    rule_engine = RuleEngine(DlqEventRepo(pool), scrape_tracker)
     poll_service = PollService(pool, client, config_service, snapshot_repo,
-                               state_repo, PollRunRepo(pool))
+                               state_repo, poll_run_repo,
+                               rule_engine=rule_engine, override_repo=override_repo)
     retention_service = RetentionService(snapshot_repo, state_repo, settings)
 
     tasks = [

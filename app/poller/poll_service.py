@@ -21,6 +21,8 @@ from app.db.repositories.snapshot_repo import SnapshotRepo
 from app.rabbitmq import queue_filter, queue_sample
 from app.rabbitmq.mgmt_client import RabbitMgmtClient
 from app.rabbitmq.queue_sample import QueueSample
+from app.rules.condition import EvaluationResult
+from app.rules.engine import RuleEngine
 
 logger = logging.getLogger("app.poller")
 
@@ -51,6 +53,8 @@ class PollService:
         snapshot_repo: SnapshotRepo,
         state_repo: QueueStateRepo,
         poll_run_repo: PollRunRepo,
+        rule_engine: RuleEngine | None = None,
+        override_repo=None,
     ):
         self._pool = pool
         self._client = client
@@ -58,9 +62,12 @@ class PollService:
         self._snapshot_repo = snapshot_repo
         self._state_repo = state_repo
         self._poll_run_repo = poll_run_repo
+        self._rule_engine = rule_engine
+        self._override_repo = override_repo
         self._stop = asyncio.Event()
         self._single_flight = asyncio.Lock()
         self.last_result: PollResult | None = None
+        self.last_evaluation: EvaluationResult | None = None
         self.consecutive_failures = 0
 
     def stop(self) -> None:
@@ -140,6 +147,9 @@ class PollService:
                                     duration_ms=duration_ms,
                                     consecutive_failures=self.consecutive_failures)
             self.last_result = result
+            if self._rule_engine is not None:
+                overrides = await self._override_repo.list_all() if self._override_repo else []
+                self.last_evaluation = await self._rule_engine.evaluate(result, overrides)
             return result
 
     async def _fetch_and_persist(

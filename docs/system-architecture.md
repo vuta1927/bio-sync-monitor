@@ -1,6 +1,6 @@
 # System Architecture
 
-**Updated:** 2026-08-14 · Phase 2 (poller + storage + runtime config live; rules/alerting land in phases 3–4)
+**Updated:** 2026-08-14 · Phase 3 (rule engine + DLQ events live; alerting/dashboard land in phases 4–5)
 
 ```
                         ┌──────────────────────────────────────────────┐
@@ -33,13 +33,24 @@
 | `rabbitmq/queue_sample.py` + `queue_filter.py` | defensive payload mapping; glob/exact selection + DLQ flagging | 2 |
 | `poller/poll_service.py` | poll loop, advisory lock, single-flight, `PollResult` seam for rules | 2 |
 | `poller/retention_service.py` | daily snapshot/state retention cleanup | 2 |
-| `main.py` | app factory, lifespan wiring (pool → migrations → config → tasks), `/healthz` | 1–2 |
+| `rules/condition.py` | `Condition`/`RuleParams`/`EvaluationResult`/`DlqEvent` pure dataclasses | 3 |
+| `rules/override_resolver.py` | per-queue override precedence (exact > longer glob > rule-specific > id) | 3 |
+| `rules/no_consumer_rule.py`, `high_backlog_rule.py` | state-alert conditions (ready>0 & 0 consumers; optional backlog threshold) | 3 |
+| `rules/dlq_growth_rule.py` | DLQ arrival detection: publish-counter primary, depth-delta fallback | 3 |
+| `rules/scrape_failure_tracker.py` | consecutive poll-failure counter, seeded from `poll_runs` at boot | 3 |
+| `rules/engine.py` | orchestrates enabled rules per cycle; freezes evaluation on poll failure | 3 |
+| `main.py` | app factory, lifespan wiring (pool → migrations → config → rule engine → tasks), `/healthz` | 1–3 |
 
 ## Data flow (implemented)
 
 Every `poll_interval_seconds` (runtime config, hot-reloadable): reload `EffectiveConfig` →
 fetch `/api/queues` per vhost → map + filter → append `queue_snapshots`, upsert `queue_state`,
-record `poll_runs` → `PollResult{cfg, samples, previous}` awaits the phase-3 rule engine.
+record `poll_runs` → `PollResult{cfg, samples, previous}` → `RuleEngine.evaluate()`:
+- poll failed ⇒ **frozen** (no queue rules evaluated; only `monitor_scrape_failed` after N
+  consecutive failures) — prevents phantom "resolved" floods on outage
+- poll ok ⇒ per-queue overrides resolved once, then `no_consumer_backlog` / `high_backlog`
+  (off by default) / `dlq_growth` evaluated; DLQ arrivals persisted to `dlq_events`
+- `EvaluationResult{conditions, dlq_events, frozen}` awaits the phase-4 alert state machine
 
 Dev note: host may run a native Postgres on 5432 — dev compose maps container Postgres to
 `127.0.0.1:15432` (also dodges Windows/Hyper-V excluded port ranges 55xxx).
