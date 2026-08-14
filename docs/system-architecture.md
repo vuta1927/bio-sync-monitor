@@ -1,6 +1,6 @@
 # System Architecture
 
-**Updated:** 2026-08-14 · Phase 5 (dashboard + Config screen live; SMTP + Docker + docs land in phase 6)
+**Updated:** 2026-08-14 · Phase 6 (all phases complete; SMTP + Docker + docs shipped)
 
 ```
                         ┌──────────────────────────────────────────────┐
@@ -9,7 +9,7 @@
 │ RabbitMQ cloud │◄─────┤  poller (30–60s) ── Management HTTP API      │
 │ /api/queues    │      │     │                                        │
 │ (mgmt API)     │      │     ▼                                        │
-└────────────────┘      │  rule engine ─► alert engine ─► Telegram/SMTP│
+└────────────────┘      │  rule engine ─► alert engine ─► Telegram/SMTP (concurrent, per-channel) │
                         │     │               │                        │
                         │     ▼               ▼                        │
                         │  PostgreSQL (snapshots, dlq_events, alerts,  │
@@ -45,6 +45,7 @@
 | `alerts/message_formatter.py` | batch → Telegram text, HTML-escaped, 4096-char split, VN wording matching the mockup | 4 |
 | `alerts/rate_limiter.py` | async token bucket (Telegram ~20/min) | 4 |
 | `alerts/channels/telegram_channel.py` | Bot API `sendMessage`, 429/retry_after handling, `target_override` for test-send | 4 |
+| `alerts/channels/smtp_channel.py` | aiosmtplib, STARTTLS, plaintext + HTML-alt body, multi-recipient, 15s timeout | 6 |
 | `alerts/test_sender.py` | immediate test-send bypassing the batch buffer, 30s per-channel cooldown | 4 |
 | `web/auth.py` | router-level HTTP Basic auth (`compare_digest`), `/healthz` stays open | 5 |
 | `web/routes_pages.py` | 6 server-rendered pages (Jinja2, request-first `TemplateResponse` — Starlette 1.6 signature) | 5 |
@@ -102,6 +103,33 @@ Dev note: host may run a native Postgres on 5432 — dev compose maps container 
 - **Two-tier config**: secrets = env only (masked everywhere); non-secret runtime config = DB-backed, editable via dashboard, env values seed first boot
 - **DLQ detection**: cumulative `message_stats.publish` counter, not depth delta (see plan phase 03)
 - **Poll failure freezes rule evaluation** to avoid false RESOLVED floods (plan phase 03/04)
+
+## Deployment (phase 6)
+
+**Docker:** multi-stage build (stage 1: build venv with compiler; stage 2: slim runtime, non-root `app` user). Image: ~200MB.
+
+**Stack:** `docker-compose.yml` defines bio-queue-monitor service + optional postgres:16-alpine. Single replica enforced (`deploy.replicas: 1`) via advisory lock (see `poller/poll_service.py`). Service sits behind a reverse proxy (nginx/caddy) terminating TLS — dashboard never exposed plain HTTP.
+
+**Postgres:** either local container (named volume `pgdata:/var/lib/postgresql/data`) or external managed instance (point `DATABASE_URL` at it, remove postgres service + depends_on).
+
+**Healthcheck:** `GET /healthz` (requires DB connection, 200 OK = healthy). Interval 30s, timeout 5s, start-period 20s.
+
+**Logging:** json-file driver, max-size 10m, max-file 3 (rotate after 3 × 10MB = 30MB).
+
+**Migrations:** run automatically at container start (idempotent, forward-only schema). Config row (`app_config`) preserved across redeploys.
+
+## Failure modes
+
+| Failure | Impact | Recovery |
+|---------|--------|----------|
+| Poll fails (RabbitMQ unreachable) | Evaluation frozen, no alerts evaluated, existing alerts not auto-resolved | Poll retries next cycle; after 3 consecutive failures, `monitor_scrape_failed` alert fires |
+| Postgres down at startup | Container exits (fail fast); advisory lock never acquired | Fix DB connectivity, restart container; migrations re-apply (idempotent) |
+| Postgres volume lost | Alert/event history wiped | Restore from backup; service self-heals baseline on next poll (no false re-alerts) |
+| Config row corrupted | JSON parse error; falls back to env defaults (degrade not crash) | `DELETE FROM app_config; -- restart` resets to env |
+| Telegram send fails | Retry 1s/3s/9s; if all fail, `alert_notifications` records status=failed, `last_notified_at` NOT touched | Dispatcher naturally retries next cycle (repeat interval unchanged) |
+| SMTP send fails | Same retry + record behavior as Telegram | One channel failing doesn't block the other; each gets separate `alert_notifications` row |
+| Config change mid-flush | Settings read fresh each flush cycle (no race, no restart needed) | Change applies to current flush |
+| Second instance started | Advisory lock prevents double-poll; idle instance logs warning and sits idle | Kill idle instance; single-instance is enforced |
 
 ## Dev environment
 

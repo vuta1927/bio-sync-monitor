@@ -135,6 +135,23 @@ document.getElementById("test-telegram-btn").addEventListener("click", async (e)
   }
 });
 
+document.getElementById("test-smtp-btn").addEventListener("click", async (e) => {
+  e.target.disabled = true;
+  const resultEl = document.getElementById("test-smtp-result");
+  const recipients = document.querySelector('.cfg-field[data-field="smtp_recipients"]').value;
+  try {
+    const res = await fetch("/api/config/test-message", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ channel: "smtp", target_override: recipients }),
+    });
+    if (res.status === 429) { resultEl.textContent = "Đang chờ (thử lại sau)"; return; }
+    const data = await res.json();
+    resultEl.textContent = data.ok ? "Đã gửi ✓" : (data.error || "lỗi");
+  } finally {
+    e.target.disabled = false;
+  }
+});
+
 document.getElementById("add-override-btn").addEventListener("click", async () => {
   const pattern = document.getElementById("new-override-pattern").value.trim();
   if (!pattern) return;

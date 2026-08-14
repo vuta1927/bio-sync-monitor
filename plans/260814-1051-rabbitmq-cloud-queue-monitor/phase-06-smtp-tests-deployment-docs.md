@@ -8,7 +8,7 @@
 ## Overview
 
 - **Priority:** P2 (P1 for the deployment part)
-- **Status:** Pending
+- **Status:** Code/tests/docs done; actual cloud deploy + 24h observation NOT done (no cloud host access from this session — operator action, see docs/deployment-guide.md)
 - **Effort:** 6h
 - Second alert channel (SMTP) incl. enabling its Config-screen card, the integration/e2e layer that unit tests cannot cover, production Docker packaging, and the docs set required by `documentation-management.md`.
 
@@ -107,17 +107,17 @@ host (Linux, docker)
 
 ## Todo List
 
-- [ ] `smtp_channel.py` + concurrent multi-channel dispatch
-- [ ] Enable SMTP card on the Config screen + register in `test_sender`
-- [ ] `Dockerfile` (multi-stage, non-root, healthcheck)
-- [ ] `docker-compose.yml` (prod) + `docker-compose.test.yml` (CI)
-- [ ] Integration fixtures + tests (migrations, repos, live mgmt client, advisory lock, config round-trip + version compat)
-- [ ] E2E flows (stuck queue, DLQ, scrape failure, restart, runtime config change)
-- [ ] `FakeChannel` + `FakeClock`
-- [ ] CI workflow: lint + unit + integration, zero skips
-- [ ] README + 6 docs files, incl. env-vs-UI config table
-- [ ] Manual pre-prod checklist executed (real Telegram + SMTP + Config save round-trip)
-- [ ] Tag v0.1.0, deploy, 24h observation
+- [x] `smtp_channel.py` + concurrent multi-channel dispatch
+- [x] Enable SMTP card on the Config screen + register in `test_sender`
+- [x] `Dockerfile` (multi-stage, non-root, healthcheck)
+- [x] `docker-compose.yml` (prod) + `docker-compose.test.yml` (CI)
+- [x] Integration fixtures + tests (migrations, repos, live mgmt client, advisory lock, config round-trip + version compat)
+- [x] E2E flows (stuck queue, DLQ, scrape failure, restart, runtime config change)
+- [x] `FakeChannel` + `FakeClock`
+- [x] CI workflow: lint + unit + integration, zero skips
+- [x] README + 6 docs files, incl. env-vs-UI config table
+- [ ] Manual pre-prod checklist executed (real Telegram + SMTP + Config save round-trip) — **operator action, not done**
+- [ ] Tag v0.1.0, deploy, 24h observation — **operator action, not done (no cloud host access this session)**
 
 ## Success Criteria
 

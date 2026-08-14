@@ -26,7 +26,7 @@ Greenfield Python service. Polls **Cloud RabbitMQ Management HTTP API** only (no
 | 3 | Rule engine + DLQ events + per-queue overrides | Done | 5h | [phase-03](./phase-03-rule-engine-and-dlq-events.md) |
 | 4 | Alert engine + Telegram channel | Done | 7.5h | [phase-04](./phase-04-alert-engine-and-telegram.md) |
 | 5 | Dashboard + reports + Config screen | Done | 9h | [phase-05](./phase-05-dashboard-and-reports.md) |
-| 6 | SMTP, integration tests, Docker, docs | Pending | 6h | [phase-06](./phase-06-smtp-tests-deployment-docs.md) |
+| 6 | SMTP, integration tests, Docker, docs | Code done, deploy pending | 6h | [phase-06](./phase-06-smtp-tests-deployment-docs.md) |
 
 Sequential. Each phase ships working, testable code + its own unit tests. Phase 6 adds integration/e2e + packaging.
 

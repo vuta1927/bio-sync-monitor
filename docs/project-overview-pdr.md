@@ -1,6 +1,6 @@
 # bio-queue-monitor — Project Overview / PDR
 
-**Updated:** 2026-08-14 · Phase 1
+**Updated:** 2026-08-14 · Phase 6 (complete)
 
 ## Problem
 
@@ -13,9 +13,10 @@ Self-coded monitor service polling the **cloud RabbitMQ Management HTTP API**:
 - Track per queue: ready/unacked messages, consumer count, rates
 - Rule: messages ready > 0 with 0 consumers sustained N minutes → alert
 - Rule: new message arrives in a DLQ → record audit event + alert
-- Alerts: Telegram (phase 1), email/SMTP (later) — dedup, batch window, repeat interval, resolved notices
-- Web dashboard: overview, queues, DLQ event log, alert history, reports, config screen
-- Storage: PostgreSQL (snapshots, events, alerts, runtime config)
+- Alerts: Telegram + SMTP — dedup, batch window, repeat interval, resolved notices, per-channel concurrent send
+- Web dashboard: overview, queues, DLQ event log, alert history, reports, runtime Config screen (live edits, no restart)
+- Storage: PostgreSQL (snapshots, events, alerts, runtime config, audit trail)
+- Deployment: Docker multi-stage build, docker-compose, Postgres container or external managed, reverse proxy TLS required
 
 ## Non-goals
 

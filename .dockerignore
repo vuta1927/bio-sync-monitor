@@ -11,4 +11,12 @@ plans/
 docs/
 tests/
 docker-compose.dev.yml
-README.md
+docker-compose.yml
+docker-compose.test.yml
+Dockerfile
+.claude/
+.agents/
+.github/
+.husky/
+scripts/
+*.md

@@ -214,3 +214,71 @@ async def test_live_chat_id_used_not_stale_construction_value():
     await dispatcher._maybe_flush(force=True)
 
     assert channel.targets[-1] == "new-chat"
+
+
+def build_multi_channel(
+    runtime: RuntimeConfig, telegram_fail_times: int = 0, smtp_fail_times: int = 0
+):
+    """Two channels wired at once — telegram + smtp — to exercise the
+    per-channel concurrent-send/touch_notified path (dispatcher.py's
+    asyncio.gather across channels), which every other test in this file
+    only exercises with a single channel."""
+    clock = FakeClock()
+    settings = make_settings()
+    config_service = FakeConfigService(runtime)
+    alert_repo = FakeAlertRepo()
+    notification_repo = FakeNotificationRepo()
+    telegram = FakeChannel(fail_times=telegram_fail_times)
+    telegram.name = "telegram"
+    smtp = FakeChannel(fail_times=smtp_fail_times)
+    smtp.name = "smtp"
+    dispatcher = NotificationDispatcher(
+        config_service=config_service, settings=settings, alert_repo=alert_repo,
+        notification_repo=notification_repo, channels={"telegram": telegram, "smtp": smtp},
+        rate_limiters={}, clock=clock, sleep=NoSleep(),
+    )
+    return dispatcher, clock, alert_repo, notification_repo, telegram, smtp
+
+
+async def test_one_channel_failing_does_not_block_the_other_delivering():
+    dispatcher, clock, alert_repo, notification_repo, telegram, smtp = build_multi_channel(
+        RuntimeConfig(
+            telegram_enabled=True, telegram_chat_id="c1",
+            smtp_enabled=True, smtp_recipients=["ops@example.com"],
+        ),
+        smtp_fail_times=99,  # smtp always fails, telegram always succeeds
+    )
+    note = make_alert_row(1)
+    alert_repo.rows[1] = note.alert
+    await dispatcher.enqueue([note])
+
+    clock.now = 1000
+    await dispatcher._maybe_flush(force=True)
+
+    assert len(telegram.sent_texts) == 1
+    assert smtp.sent_texts == []
+    # one alert_notifications row per channel, differing status
+    statuses = {row["channel"]: row["status"] for row in notification_repo.rows}
+    assert statuses == {"telegram": "sent", "smtp": "failed"}
+    # >=1 channel succeeded ⇒ touch_notified still fires (does not starve telegram)
+    assert alert_repo.rows[1].last_notified_at is not None
+
+
+async def test_both_channels_failing_leaves_last_notified_at_unchanged():
+    dispatcher, clock, alert_repo, notification_repo, telegram, smtp = build_multi_channel(
+        RuntimeConfig(
+            telegram_enabled=True, telegram_chat_id="c1",
+            smtp_enabled=True, smtp_recipients=["ops@example.com"],
+        ),
+        telegram_fail_times=99, smtp_fail_times=99,
+    )
+    note = make_alert_row(1)
+    alert_repo.rows[1] = note.alert
+    await dispatcher.enqueue([note])
+
+    clock.now = 1000
+    await dispatcher._maybe_flush(force=True)
+
+    statuses = {row["channel"]: row["status"] for row in notification_repo.rows}
+    assert statuses == {"telegram": "failed", "smtp": "failed"}
+    assert alert_repo.rows[1].last_notified_at is None
