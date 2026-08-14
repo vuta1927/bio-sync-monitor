@@ -7,15 +7,15 @@ services:
       POSTGRES_USER: bioqueue
       POSTGRES_PASSWORD: bioqueue-dev
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
   rabbitmq:
     image: rabbitmq:3.13-management-alpine
     ports:
-      - "5672:5672"    # AMQP
-      - "15672:15672"  # management UI + HTTP API
+      - "127.0.0.1:5672:5672"    # AMQP
+      - "127.0.0.1:15672:15672"  # management UI + HTTP API
     volumes:
       - rmqdata:/var/lib/rabbitmq
 

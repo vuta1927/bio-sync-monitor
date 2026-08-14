@@ -1,12 +1,12 @@
 """Typed application settings loaded from env vars / .env.
 
-Single source of configuration for every module. Secrets (passwords, tokens)
-live ONLY here as env vars — never stored in DB, always masked in logs/UI.
+Single source of configuration for every module. Secrets use SecretStr so they
+never appear in repr/model_dump logs — access real values via get_secret_value().
 """
 
 from functools import lru_cache
 
-from pydantic import field_validator, model_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,16 +24,17 @@ class Settings(BaseSettings):
     display_timezone: str = "Asia/Ho_Chi_Minh"
 
     # --- database ---
-    database_url: str  # required, e.g. postgresql://user:pass@localhost:5432/bioqueue
+    # SecretStr: DSN embeds the password, must never reach logs/repr
+    database_url: SecretStr  # required, e.g. postgresql://user:pass@localhost:5432/bioqueue
 
     # --- rabbitmq management api ---
     rabbitmq_mgmt_url: str  # required, e.g. http://localhost:15672
     rabbitmq_user: str = "guest"
-    rabbitmq_password: str  # required
+    rabbitmq_password: SecretStr  # required
     rabbitmq_vhosts: str = ""  # csv; empty means all vhosts
     rabbitmq_verify_tls: bool = True
-    poll_interval_seconds: int = 30
-    poll_timeout_seconds: int = 10
+    poll_interval_seconds: int = Field(30, ge=10)
+    poll_timeout_seconds: int = Field(10, ge=1)
 
     # --- queue filters (glob patterns, csv) ---
     queue_include_patterns: str = "*"
@@ -42,29 +43,29 @@ class Settings(BaseSettings):
 
     # --- alert rules ---
     rule_no_consumer_enabled: bool = True
-    rule_no_consumer_for_minutes: int = 10
-    rule_no_consumer_min_ready: int = 1
+    rule_no_consumer_for_minutes: int = Field(10, ge=1)
+    rule_no_consumer_min_ready: int = Field(1, ge=1)
     rule_dlq_enabled: bool = True
-    scrape_fail_alert_after: int = 3  # consecutive poll failures before alerting
+    scrape_fail_alert_after: int = Field(3, ge=1)  # consecutive poll failures before alerting
 
     # --- alert dispatch / anti-spam ---
-    alert_batch_window_seconds: int = 60
-    alert_repeat_interval_minutes: int = 240
-    alert_resolve_grace_cycles: int = 1
+    alert_batch_window_seconds: int = Field(60, ge=1)
+    alert_repeat_interval_minutes: int = Field(240, ge=1)
+    alert_resolve_grace_cycles: int = Field(1, ge=0)
     alert_send_resolved: bool = True
 
     # --- telegram channel ---
     telegram_enabled: bool = False
-    telegram_bot_token: str = ""
+    telegram_bot_token: SecretStr = SecretStr("")
     telegram_chat_id: str = ""
-    telegram_max_msg_per_min: int = 18  # keep under Telegram's ~20/min group limit
+    telegram_max_msg_per_min: int = Field(18, ge=1)  # stay under Telegram's ~20/min group limit
 
     # --- smtp channel (later phase) ---
     smtp_enabled: bool = False
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
-    smtp_password: str = ""
+    smtp_password: SecretStr = SecretStr("")
     smtp_from: str = ""
     smtp_to: str = ""  # csv recipients
     smtp_starttls: bool = True
@@ -72,11 +73,11 @@ class Settings(BaseSettings):
     # --- dashboard ---
     dashboard_auth_enabled: bool = True
     dashboard_user: str = "admin"
-    dashboard_password: str = ""
+    dashboard_password: SecretStr = SecretStr("")
 
     # --- retention ---
-    snapshot_retention_days: int = 30
-    event_retention_days: int = 180
+    snapshot_retention_days: int = Field(30, ge=1)
+    event_retention_days: int = Field(180, ge=1)
 
     # --- csv/glob helpers ---
     @property
@@ -100,13 +101,6 @@ class Settings(BaseSettings):
         return _csv(self.smtp_to)
 
     # --- validators ---
-    @field_validator("poll_interval_seconds")
-    @classmethod
-    def _poll_interval_floor(cls, value: int) -> int:
-        if value < 10:
-            raise ValueError("poll_interval_seconds must be >= 10")
-        return value
-
     @field_validator("rabbitmq_mgmt_url")
     @classmethod
     def _mgmt_url_shape(cls, value: str) -> str:
@@ -117,15 +111,34 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _cross_field_rules(self) -> "Settings":
-        if self.telegram_enabled and not (self.telegram_bot_token and self.telegram_chat_id):
+        if self.poll_timeout_seconds >= self.poll_interval_seconds:
+            raise ValueError(
+                "poll_timeout_seconds must be smaller than poll_interval_seconds "
+                "(overlapping polls otherwise)"
+            )
+        if self.telegram_enabled and not (
+            self.telegram_bot_token.get_secret_value() and self.telegram_chat_id
+        ):
             raise ValueError("telegram_enabled requires telegram_bot_token and telegram_chat_id")
         if self.smtp_enabled and not (self.smtp_host and self.smtp_from and self.smtp_to):
             raise ValueError("smtp_enabled requires smtp_host, smtp_from and smtp_to")
-        if self.dashboard_auth_enabled and not self.dashboard_password:
+        if self.dashboard_auth_enabled and not self.dashboard_password.get_secret_value():
             raise ValueError("dashboard_auth_enabled requires dashboard_password to be set")
         return self
 
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    """Load settings; on invalid config raise a sanitized error WITHOUT secret values.
+
+    Raw pydantic ValidationError embeds input values (secrets included) in its
+    message/traceback — never let it escape to console at startup.
+    """
+    try:
+        return Settings()
+    except ValidationError as exc:
+        details = "; ".join(
+            f"{'.'.join(str(part) for part in err['loc']) or 'settings'}: {err['msg']}"
+            for err in exc.errors(include_input=False, include_url=False)
+        )
+        raise RuntimeError(f"invalid configuration: {details}") from None

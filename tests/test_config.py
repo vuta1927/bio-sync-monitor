@@ -59,11 +59,49 @@ def test_poll_interval_floor():
         make_settings(poll_interval_seconds=5)
 
 
+def test_poll_timeout_must_be_below_interval():
+    with pytest.raises(ValidationError, match="poll_timeout_seconds"):
+        make_settings(poll_interval_seconds=30, poll_timeout_seconds=30)
+
+
 def test_missing_required_fails_fast(monkeypatch):
-    for var in ("DATABASE_URL", "RABBITMQ_MGMT_URL", "RABBITMQ_PASSWORD"):
+    for var in ("DATABASE_URL", "RABBITMQ_MGMT_URL", "RABBITMQ_PASSWORD", "DASHBOARD_PASSWORD"):
         monkeypatch.delenv(var, raising=False)
     with pytest.raises(ValidationError, match="database_url"):
         Settings(_env_file=None)
+
+
+def test_get_settings_error_is_sanitized(monkeypatch):
+    """Invalid config via get_settings() must not echo secret values (raw
+    ValidationError embeds full input incl. passwords)."""
+    from app.config import get_settings
+
+    env = {
+        "DATABASE_URL": "postgresql://u:leak-db-pass@localhost:5432/bioqueue",
+        "RABBITMQ_MGMT_URL": "http://localhost:15672",
+        "RABBITMQ_PASSWORD": "leak-mq-pass",
+        "DASHBOARD_PASSWORD": "leak-dash-pass",
+        "TELEGRAM_ENABLED": "true",  # invalid: no token/chat id
+        "TELEGRAM_BOT_TOKEN": "",
+        "TELEGRAM_CHAT_ID": "",
+    }
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+    get_settings.cache_clear()
+    with pytest.raises(RuntimeError, match="invalid configuration") as excinfo:
+        get_settings()
+    message = str(excinfo.value)
+    assert "telegram" in message
+    for secret in ("leak-db-pass", "leak-mq-pass", "leak-dash-pass"):
+        assert secret not in message
+    get_settings.cache_clear()
+
+
+def test_secrets_not_in_repr():
+    s = make_settings(rabbitmq_password="very-hidden", database_url="postgresql://u:pw123@h/db")
+    dump = repr(s)
+    assert "very-hidden" not in dump
+    assert "pw123" not in dump
 
 
 def test_telegram_enabled_requires_token_and_chat():

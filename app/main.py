@@ -26,6 +26,8 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     app = FastAPI(title="bio-queue-monitor", version=__version__, lifespan=lifespan)
+    # fallback so /healthz never 500s even if lifespan didn't run (lifespan overwrites it)
+    app.state.started_at = time.monotonic()
 
     @app.get("/healthz")
     async def healthz() -> dict:

@@ -6,8 +6,12 @@ import sys
 import time
 from typing import Any
 
+from pydantic import SecretStr
+
 # any config key matching this is masked before logging
 _SECRET_KEY_RE = re.compile(r"password|token|secret", re.IGNORECASE)
+# userinfo password inside URLs/DSNs: scheme://user:PASSWORD@host
+_URL_USERINFO_RE = re.compile(r"(\w[\w+.-]*://[^/:@\s]+:)[^@\s]+(@)")
 _MASK = "***"
 
 _LOG_FORMAT = "%(asctime)s.%(msecs)03dZ %(levelname)s %(name)s %(message)s"
@@ -30,9 +34,17 @@ def configure_logging(level: str = "INFO") -> None:
         logging.getLogger(name).propagate = True
 
 
+def _mask_value(key: str, value: Any) -> Any:
+    if isinstance(value, SecretStr):
+        return _MASK if value.get_secret_value() else ""
+    if _SECRET_KEY_RE.search(key) and value:
+        return _MASK
+    if isinstance(value, str):
+        # catch passwords embedded in DSNs/URLs regardless of the key name
+        return _URL_USERINFO_RE.sub(rf"\1{_MASK}\2", value)
+    return value
+
+
 def redact(mapping: dict[str, Any]) -> dict[str, Any]:
-    """Mask values of secret-like keys so config can be logged safely."""
-    return {
-        key: _MASK if _SECRET_KEY_RE.search(key) and value else value
-        for key, value in mapping.items()
-    }
+    """Mask secret values (by key name, SecretStr type, or URL userinfo) for safe logging."""
+    return {key: _mask_value(key, value) for key, value in mapping.items()}
