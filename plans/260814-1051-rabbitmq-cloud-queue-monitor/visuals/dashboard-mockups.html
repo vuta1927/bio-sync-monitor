@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bio-queue-monitor — Mockup Review</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --surface:#ffffff; --border:#e3e8ee; --text:#1a2332; --text-2:#5b6b7f; --text-3:#8b98a9;
+    --primary:#2563eb; --primary-soft:#eff4ff;
+    --ok:#16a34a; --ok-soft:#ecfdf3;
+    --warn:#d97706; --warn-soft:#fffbeb;
+    --crit:#dc2626; --crit-soft:#fef2f2;
+    --info:#0891b2; --info-soft:#ecfeff;
+    --muted-soft:#f1f5f9;
+    --sidebar:#0f1b2d; --sidebar-text:#93a4bb; --sidebar-active:#1c2e47;
+    --radius:10px; --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+    font-size:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+  /* ===== Sidebar ===== */
+  .sidebar{width:230px;background:var(--sidebar);color:var(--sidebar-text);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .logo{padding:20px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1c2e47}
+  .logo-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#0891b2);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .logo b{color:#fff;font-size:14px;display:block;line-height:1.2}
+  .logo small{font-size:11px;color:var(--sidebar-text)}
+  .nav{padding:12px 10px;flex:1}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;margin-bottom:2px;transition:.15s;border:none;background:none;color:var(--sidebar-text);width:100%;text-align:left;font-family:inherit}
+  .nav-item:hover{background:var(--sidebar-active);color:#dbe4f0}
+  .nav-item.active{background:var(--sidebar-active);color:#fff;font-weight:600}
+  .nav-item .badge{margin-left:auto;background:var(--crit);color:#fff;font-size:10.5px;padding:1px 7px;border-radius:99px;font-weight:700}
+  .conn-status{padding:14px 18px;border-top:1px solid #1c2e47;font-size:12px}
+  .conn-status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+  .conn-status b{color:#dbe4f0}
+
+  /* ===== Main ===== */
+  .main{flex:1;min-width:0}
+  .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:10}
+  .topbar h1{font-size:17px;font-weight:650}
+  .topbar .sub{color:var(--text-3);font-size:12.5px}
+  .topbar .right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--text-2)}
+  .poll-chip{display:inline-flex;align-items:center;gap:6px;background:var(--ok-soft);color:var(--ok);padding:5px 12px;border-radius:99px;font-weight:600;font-size:12px}
+  .poll-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  .content{padding:24px 28px;max-width:1280px}
+
+  /* ===== Shared ===== */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+  .card-head h3{font-size:13.5px;font-weight:650}
+  .card-head .hint{color:var(--text-3);font-size:12px}
+  .card-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .card-body{padding:16px 18px}
+  .grid{display:grid;gap:16px}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:2.5px 9px;border-radius:99px;font-size:11.5px;font-weight:650;white-space:nowrap}
+  .pill .d{width:6px;height:6px;border-radius:50%}
+  .pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.ok .d{background:var(--ok)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.warn .d{background:var(--warn)}
+  .pill.crit{background:var(--crit-soft);color:var(--crit)}.pill.crit .d{background:var(--crit)}
+  .pill.info{background:var(--info-soft);color:var(--info)}.pill.info .d{background:var(--info)}
+  .pill.muted{background:var(--muted-soft);color:var(--text-2)}.pill.muted .d{background:var(--text-3)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;padding:9px 14px;color:var(--text-3);font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:650;border-bottom:1px solid var(--border);background:#fafbfc;white-space:nowrap}
+  tbody td{padding:10px 14px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafbfd}
+  .num{text-align:right;font-variant-numeric:tabular-nums;font-family:Consolas,'SF Mono',monospace;font-size:12.5px}
+  th.num{text-align:right}
+  .qname{font-family:Consolas,'SF Mono',monospace;font-size:12.5px;font-weight:600}
+  .vhost{color:var(--text-3);font-size:11px;font-family:Consolas,monospace}
+  .btn{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:6px 13px;font-size:12.5px;cursor:pointer;color:var(--text-2);font-family:inherit;font-weight:550}
+  .btn:hover{border-color:#c7d0dc;color:var(--text)}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .input{border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:12.5px;font-family:inherit;color:var(--text);min-width:220px;background:var(--surface)}
+  .input::placeholder{color:var(--text-3)}
+  select.input{min-width:130px}
+  .filter-chip{border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:5px 13px;font-size:12px;cursor:pointer;color:var(--text-2);font-family:inherit}
+  .filter-chip.on{background:var(--primary-soft);border-color:#bfd3fb;color:var(--primary);font-weight:650}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* KPI */
+  .kpis{grid-template-columns:repeat(6,1fr)}
+  .kpi{padding:14px 16px}
+  .kpi .label{font-size:11.5px;color:var(--text-3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+  .kpi .value{font-size:26px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .kpi .delta{font-size:11.5px;margin-top:5px;color:var(--text-3)}
+  .kpi.crit .value{color:var(--crit)} .kpi.warn .value{color:var(--warn)} .kpi.ok .value{color:var(--ok)}
+
+  /* mockup note */
+  .mocknote{background:#fefce8;border:1px dashed #eab308;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:#854d0e;margin-bottom:16px}
+  .mocknote b{color:#713f12}
+
+  .legend{display:flex;gap:14px;font-size:11.5px;color:var(--text-2);align-items:center}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+
+  .timeline{position:relative;padding-left:24px}
+  .timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--border)}
+  .tl-item{position:relative;padding:0 0 18px 0}
+  .tl-item::before{content:'';position:absolute;left:-22px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--crit);border:2.5px solid #fff;box-shadow:0 0 0 1.5px var(--crit)}
+  .tl-item.resolved::before{background:var(--ok);box-shadow:0 0 0 1.5px var(--ok)}
+  .tl-item.info::before{background:var(--info);box-shadow:0 0 0 1.5px var(--info)}
+  .tl-time{font-size:11.5px;color:var(--text-3);font-family:Consolas,monospace}
+  .tl-body{font-size:13px;margin-top:2px}
+
+  .footer-note{margin-top:28px;padding:14px 0;border-top:1px solid var(--border);color:var(--text-3);font-size:11.5px}
+
+  /* ===== Config forms ===== */
+  .form-grid{display:grid;grid-template-columns:220px 1fr;gap:14px 20px;align-items:center}
+  .form-grid .flabel{font-size:13px;font-weight:600;color:var(--text)}
+  .form-grid .flabel small{display:block;font-weight:400;color:var(--text-3);font-size:11.5px;margin-top:2px}
+  .form-grid .fctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .unit{font-size:12px;color:var(--text-3)}
+  .toggle{position:relative;width:40px;height:22px;background:#cbd5e1;border-radius:99px;cursor:pointer;flex-shrink:0;transition:.15s}
+  .toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .toggle.on{background:var(--ok)}
+  .toggle.on::after{left:20px}
+  .tag-input{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--surface);min-width:340px}
+  .tag{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);color:var(--primary);border-radius:6px;padding:3px 8px;font-size:12px;font-family:Consolas,monospace;font-weight:600}
+  .tag .x{cursor:pointer;opacity:.6;font-weight:400}
+  .tag.excl{background:var(--crit-soft);color:var(--crit)}
+  .masked{font-family:Consolas,monospace;letter-spacing:2px;color:var(--text-3)}
+  .save-bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 6px;display:flex;gap:10px;justify-content:flex-end;align-items:center}
+  .save-bar .unsaved{font-size:12px;color:var(--warn);margin-right:auto;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">📡</div>
+    <div><b>bio-queue-monitor</b><small>RabbitMQ Cloud ETC</small></div>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" data-screen="overview">🏠 Tổng quan</button>
+    <button class="nav-item" data-screen="queues">📬 Queues</button>
+    <button class="nav-item" data-screen="dlq">☠️ DLQ Events <span class="badge">3</span></button>
+    <button class="nav-item" data-screen="alerts">🔔 Cảnh báo <span class="badge">2</span></button>
+    <button class="nav-item" data-screen="reports">📊 Báo cáo</button>
+    <button class="nav-item" data-screen="config">⚙️ Cấu hình</button>
+  </nav>
+  <div class="conn-status">
+    <div><span class="dot"></span><b>rabbitmq.cloud-etc.vn</b></div>
+    <div style="margin-top:4px">Poll cuối: 10:54:32 · chu kỳ 30s</div>
+  </div>
+</aside>
+
+<div class="main">
+
+<!-- ============ SCREEN 1: OVERVIEW ============ -->
+<section class="screen active" id="overview">
+  <div class="topbar">
+    <div><h1>Tổng quan</h1><div class="sub">Trạng thái đồng bộ Cloud ETC · cập nhật realtime mỗi 30s</div></div>
+    <div class="right">
+      <span class="poll-chip"><span class="dot"></span>Poller OK</span>
+      <span>Uptime poller 24h: <b style="color:var(--ok)">99.8%</b></span>
+    </div>
+  </div>
+  <div class="content">
+    <div class="mocknote"><b>Mockup note:</b> Màn hình vào mặc định. KPI đỏ/cam khi có vấn đề. Danh sách "Queue cần chú ý" chỉ hiện queue vi phạm rule, bấm vào đi tới màn Queues đã lọc sẵn.</div>
+
+    <div class="grid kpis" style="margin-bottom:16px">
+      <div class="card kpi"><div class="label">Queue theo dõi</div><div class="value">24</div><div class="delta">3 vhost</div></div>
+      <div class="card kpi"><div class="label">Msg chờ (ready)</div><div class="value">1,284</div><div class="delta">▲ 320 so với 1h trước</div></div>
+      <div class="card kpi crit"><div class="label">Queue 0 consumer</div><div class="value">2</div><div class="delta">có backlog &gt; 5 phút</div></div>
+      <div class="card kpi warn"><div class="label">DLQ events 24h</div><div class="value">3</div><div class="delta">+18 messages</div></div>
+      <div class="card kpi crit"><div class="label">Alert đang firing</div><div class="value">2</div><div class="delta">1 pending</div></div>
+      <div class="card kpi ok"><div class="label">Poll thành công 24h</div><div class="value">99.8%</div><div class="delta">2,874/2,880 lượt</div></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><h3>Tổng messages ready — 24h qua</h3>
+          <div class="right legend"><span><i style="background:#2563eb"></i>Ready</span><span><i style="background:#dc2626"></i>DLQ total</span></div>
+        </div>
+        <div class="card-body">
+          <svg viewBox="0 0 640 180" width="100%" height="180" role="img" aria-label="Biểu đồ messages 24h">
+            <line x1="40" y1="20" x2="40" y2="150" stroke="#e3e8ee"/><line x1="40" y1="150" x2="620" y2="150" stroke="#e3e8ee"/>
+            <text x="34" y="25" text-anchor="end" font-size="10" fill="#8b98a9">2k</text>
+            <text x="34" y="90" text-anchor="end" font-size="10" fill="#8b98a9">1k</text>
+            <text x="34" y="153" text-anchor="end" font-size="10" fill="#8b98a9">0</text>
+            <text x="40" y="168" font-size="10" fill="#8b98a9">10:00 hôm qua</text>
+            <text x="620" y="168" text-anchor="end" font-size="10" fill="#8b98a9">10:54 hôm nay</text>
+            <path d="M40,120 L90,118 L140,125 L190,110 L240,115 L290,100 L340,108 L390,95 L440,60 L490,75 L540,68 L590,55 L620,58 L620,150 L40,150 Z" fill="#2563eb18"/>
+            <path d="M40,120 L90,118 L140,125 L190,110 L240,115 L290,100 L340,108 L390,95 L440,60 L490,75 L540,68 L590,55 L620,58" fill="none" stroke="#2563eb" stroke-width="2"/>
+            <path d="M40,146 L340,146 L390,144 L440,140 L620,138" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="440" cy="60" r="3.5" fill="#2563eb"/>
+            <g><rect x="452" y="38" width="130" height="34" rx="6" fill="#0f1b2d"/><text x="460" y="52" font-size="10" fill="#93a4bb">07:12 hôm nay</text><text x="460" y="66" font-size="11" fill="#fff" font-weight="600">ready: 1,820 msg</text></g>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Hoạt động gần đây</h3><div class="right"><a href="#" style="font-size:12px;color:var(--primary);text-decoration:none">Xem tất cả →</a></div></div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-time">10:42 · hôm nay</div><div class="tl-body">🔴 <b>etc.transaction.sync</b> — 0 consumer, 847 msg chờ (7 phút)</div></div>
+            <div class="tl-item"><div class="tl-time">09:15 · hôm nay</div><div class="tl-body">☠️ DLQ <b>etc.vehicle-entry.dlq</b> +12 messages</div></div>
+            <div class="tl-item resolved"><div class="tl-time">08:03 · hôm nay</div><div class="tl-body">✅ Resolved: <b>etc.invoice.sync</b> consumer đã hoạt động lại</div></div>
+            <div class="tl-item info"><div class="tl-time">06:30 · hôm nay</div><div class="tl-body">📤 Đã gửi batch Telegram: 2 cảnh báo gộp</div></div>
+            <div class="tl-item"><div class="tl-time">22:47 · hôm qua</div><div class="tl-body">☠️ DLQ <b>etc.payment.dlq</b> +5 messages</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Queue cần chú ý</h3><span class="hint">vi phạm rule tại thời điểm hiện tại</span></div>
+      <table>
+        <thead><tr><th>Queue</th><th>Trạng thái</th><th class="num">Ready</th><th class="num">Unacked</th><th class="num">Consumers</th><th>Kéo dài</th><th></th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="qname">etc.transaction.sync</div><div class="vhost">vhost: /etc</div></td>
+            <td><span class="pill crit"><span class="d"></span>Không có consumer</span></td>
+            <td class="num" style="color:var(--crit);font-weight:700">847</td><td class="num">0</td><td class="num" style="color:var(--crit);font-weight:700">0</td>
+            <td style="font-size:12px;color:var(--text-2)">12 phút</td>
+            <td><button class="btn">Chi tiết</button></td>
+          </tr>
+          <tr>
+            <td><div class="qname">etc.container-gate.sync</div><div class="vhost">vhost: /etc</div></td>
+            <td><span class="pill crit"><span class="d"></span>Không có consumer</span></td>
+            <td class="num" style="color:var(--crit);font-weight:700">213</td><td class="num">0</td><td class="num" style="color:var(--crit);font-weight:700">0</td>
+            <td style="font-size:12px;color:var(--text-2)">6 phút</td>
+            <td><button class="btn">Chi tiết</button></td>
+          </tr>
+          <tr>
+            <td><div class="qname">etc.vehicle-entry.dlq</div><div class="vhost">vhost: /etc</div></td>
+            <td><span class="pill warn"><span class="d"></span>DLQ có msg mới</span></td>
+            <td class="num" style="color:var(--warn);font-weight:700">12</td><td class="num">0</td><td class="num">0</td>
+            <td style="font-size:12px;color:var(--text-2)">09:15 hôm nay</td>
+            <td><button class="btn">Chi tiết</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2: QUEUES ============ -->
+<section class="screen" id="queues">
+  <div class="topbar">
+    <div><h1>Queues</h1><div class="sub">24 queue · 3 vhost · snapshot lúc 10:54:32</div></div>
+    <div class="right"><span class="poll-chip"><span class="dot"></span>Poller OK</span></div>
+  </div>
+  <div class="content">
+    <div class="mocknote"><b>Mockup note:</b> Bảng chính, sort theo cột, filter theo vhost/trạng thái/loại. DLQ được gắn nhãn riêng theo pattern <code>*.dlq</code>. Click 1 dòng mở panel chi tiết với sparkline 24h của queue đó (chưa vẽ trong mockup).</div>
+
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
+      <input class="input" placeholder="🔍 Tìm queue…">
+      <select class="input"><option>Tất cả vhost</option><option>/etc</option><option>/billing</option><option>/ops</option></select>
+      <span class="filter-chip on">Tất cả (24)</span>
+      <span class="filter-chip">⚠ Có vấn đề (3)</span>
+      <span class="filter-chip">☠ DLQ (8)</span>
+      <span class="filter-chip">Queue thường (16)</span>
+      <span style="margin-left:auto" class="btn">⬇ Export CSV</span>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead><tr>
+          <th>Queue ▲</th><th>Loại</th><th>Trạng thái</th>
+          <th class="num">Ready</th><th class="num">Unacked</th><th class="num">Consumers</th>
+          <th class="num">Publish /s</th><th class="num">Deliver /s</th><th>Xu hướng 1h</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="qname">etc.transaction.sync</div><div class="vhost">/etc</div></td>
+            <td><span class="pill muted">queue</span></td>
+            <td><span class="pill crit"><span class="d"></span>0 consumer · 12p</span></td>
+            <td class="num" style="color:var(--crit);font-weight:700">847</td><td class="num">0</td><td class="num" style="color:var(--crit);font-weight:700">0</td>
+            <td class="num">2.4</td><td class="num" style="color:var(--crit)">0.0</td>
+            <td><svg width="90" height="24"><polyline points="0,20 15,18 30,16 45,12 60,8 75,5 90,2" fill="none" stroke="#dc2626" stroke-width="1.5"/></svg></td>
+          </tr>
+          <tr>
+            <td><div class="qname">etc.transaction.sync.dlq</div><div class="vhost">/etc</div></td>
+            <td><span class="pill info"><span class="d"></span>DLQ</span></td>
+            <td><span class="pill ok"><span class="d"></span>Bình thường</span></td>
+            <td class="num">0</td><td class="num">0</td><td class="num">0</td>
+            <td class="num">0.0</td><td class="num">0.0</td>
+            <td><svg width="90" height="24"><polyline points="0,20 90,20" fill="none" stroke="#c7d0dc" stroke-width="1.5"/></svg></td>
+          </tr>
+          <tr>
+            <td><div class="qname">etc.vehicle-entry.sync</div><div class="vhost">/etc</div></td>
+            <td><span class="pill muted">queue</span></td>
+            <td><span class="pill ok"><span class="d"></span>Bình thường</span></td>
+            <td class="num">14</td><td class="num">6</td><td class="num">4</td>
+            <td class="num">18.2</td><td class="num">18.1</td>
+            <td><svg width="90" height="24"><polyline points="0,12 15,10 30,14 45,9 60,13 75,10 90,12" fill="none" stroke="#16a34a" stroke-width="1.5"/></svg></td>
+          </tr>
+          <tr>
+            <td><div class="qname">etc.vehicle-entry.dlq</div><div class="vhost">/etc</div></td>
+            <td><span class="pill info"><span class="d"></span>DLQ</span></td>
+            <td><span class="pill warn"><span class="d"></span>+12 msg lúc 09:15</span></td>
+            <td class="num" style="color:var(--warn);font-weight:700">12</td><td class="num">0</td><td class="num">0</td>
+            <td class="num">0.0</td><td class="num">0.0</td>
+            <td><svg width="90" height="24"><polyline points="0,20 40,20 45,6 90,6" fill="none" stroke="#d97706" stroke-width="1.5"/></svg></td>
+          </tr>
+          <tr>
+            <td><div class="qname">etc.container-gate.sync</div><div class="vhost">/etc</div></td>
+            <td><span class="pill muted">queue</span></td>
+            <td><span class="pill crit"><span class="d"></span>0 consumer · 6p</span></td>
+            <td class="num" style="color:var(--crit);font-weight:700">213</td><td class="num">0</td><td class="num" style="color:var(--crit);font-weight:700">0</td>
+            <td class="num">0.8</td><td class="num" style="color:var(--crit)">0.0</td>
+            <td><svg width="90" height="24"><polyline points="0,18 20,17 40,15 60,12 75,8 90,4" fill="none" stroke="#dc2626" stroke-width="1.5"/></svg></td>
+          </tr>
+          <tr>
+            <td><div class="qname">billing.invoice.sync</div><div class="vhost">/billing</div></td>
+            <td><span class="pill muted">queue</span></td>
+            <td><span class="pill ok"><span class="d"></span>Bình thường</span></td>
+            <td class="num">3</td><td class="num">1</td><td class="num">2</td>
+            <td class="num">5.6</td><td class="num">5.6</td>
+            <td><svg width="90" height="24"><polyline points="0,13 15,11 30,13 45,12 60,11 75,13 90,12" fill="none" stroke="#16a34a" stroke-width="1.5"/></svg></td>
+          </tr>
+          <tr>
+            <td><div class="qname">billing.payment.dlq</div><div class="vhost">/billing</div></td>
+            <td><span class="pill info"><span class="d"></span>DLQ</span></td>
+            <td><span class="pill muted"><span class="d"></span>Có tồn cũ (5)</span></td>
+            <td class="num">5</td><td class="num">0</td><td class="num">0</td>
+            <td class="num">0.0</td><td class="num">0.0</td>
+            <td><svg width="90" height="24"><polyline points="0,10 90,10" fill="none" stroke="#c7d0dc" stroke-width="1.5"/></svg></td>
+          </tr>
+          <tr>
+            <td><div class="qname">ops.heartbeat</div><div class="vhost">/ops</div></td>
+            <td><span class="pill muted">queue</span></td>
+            <td><span class="pill ok"><span class="d"></span>Bình thường</span></td>
+            <td class="num">0</td><td class="num">0</td><td class="num">1</td>
+            <td class="num">0.1</td><td class="num">0.1</td>
+            <td><svg width="90" height="24"><polyline points="0,12 90,12" fill="none" stroke="#16a34a" stroke-width="1.5"/></svg></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-3)">
+        <span>Hiển thị 8 / 24 queue</span>
+        <span><button class="btn">‹</button> <b style="color:var(--text)">1</b> · 2 · 3 <button class="btn">›</button></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREEN 3: DLQ EVENTS ============ -->
+<section class="screen" id="dlq">
+  <div class="topbar">
+    <div><h1>DLQ Events</h1><div class="sub">Nhật ký ghi nhận message vào Dead Letter Queue</div></div>
+    <div class="right"><span class="poll-chip"><span class="dot"></span>Poller OK</span></div>
+  </div>
+  <div class="content">
+    <div class="mocknote"><b>Mockup note:</b> Đây là audit log — mỗi dòng = 1 lần phát hiện DLQ nhận message mới (delta &gt; 0 giữa 2 chu kỳ poll). Không đọc nội dung message (API get có side effect). Biểu đồ cột theo ngày để thấy xu hướng lỗi.</div>
+
+    <div class="grid" style="grid-template-columns:2fr 1fr;margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><h3>Số message vào DLQ theo ngày — 14 ngày</h3></div>
+        <div class="card-body">
+          <svg viewBox="0 0 640 170" width="100%" height="170">
+            <line x1="35" y1="140" x2="630" y2="140" stroke="#e3e8ee"/>
+            <text x="30" y="25" text-anchor="end" font-size="10" fill="#8b98a9">30</text>
+            <text x="30" y="85" text-anchor="end" font-size="10" fill="#8b98a9">15</text>
+            <text x="30" y="143" text-anchor="end" font-size="10" fill="#8b98a9">0</text>
+            <g fill="#dc262699">
+              <rect x="50" y="128" width="26" height="12" rx="3"/><rect x="92" y="140" width="26" height="0"/>
+              <rect x="134" y="120" width="26" height="20" rx="3"/><rect x="176" y="136" width="26" height="4" rx="2"/>
+              <rect x="218" y="140" width="26" height="0"/><rect x="260" y="104" width="26" height="36" rx="3"/>
+              <rect x="302" y="132" width="26" height="8" rx="3"/><rect x="344" y="140" width="26" height="0"/>
+              <rect x="386" y="140" width="26" height="0"/><rect x="428" y="24" width="26" height="116" rx="3"/>
+              <rect x="470" y="116" width="26" height="24" rx="3"/><rect x="512" y="140" width="26" height="0"/>
+              <rect x="554" y="120" width="26" height="20" rx="3"/><rect x="596" y="72" width="26" height="68" rx="3"/>
+            </g>
+            <text x="441" y="18" font-size="10" fill="#dc2626" font-weight="700">29</text>
+            <text x="609" y="66" font-size="10" fill="#dc2626" font-weight="700">17</text>
+            <text x="50" y="156" font-size="9.5" fill="#8b98a9">01/08</text>
+            <text x="428" y="156" font-size="9.5" fill="#8b98a9">10/08</text>
+            <text x="596" y="156" font-size="9.5" fill="#8b98a9">14/08</text>
+          </svg>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top DLQ — 14 ngày</h3></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span class="qname">etc.vehicle-entry.dlq</span><b>41</b></div><div style="height:8px;background:var(--muted-soft);border-radius:99px"><div style="width:82%;height:100%;background:var(--crit);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span class="qname">billing.payment.dlq</span><b>23</b></div><div style="height:8px;background:var(--muted-soft);border-radius:99px"><div style="width:46%;height:100%;background:var(--warn);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span class="qname">etc.transaction.sync.dlq</span><b>9</b></div><div style="height:8px;background:var(--muted-soft);border-radius:99px"><div style="width:18%;height:100%;background:var(--info);border-radius:99px"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span class="qname">etc.container-gate.dlq</span><b>4</b></div><div style="height:8px;background:var(--muted-soft);border-radius:99px"><div style="width:8%;height:100%;background:var(--info);border-radius:99px"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center">
+      <input class="input" placeholder="🔍 Lọc theo tên DLQ…">
+      <select class="input"><option>7 ngày qua</option><option>24 giờ</option><option>30 ngày</option><option>Tùy chọn…</option></select>
+      <span style="margin-left:auto" class="btn">⬇ Export CSV</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Nhật ký sự kiện</h3><span class="hint">73 events · 7 ngày qua</span></div>
+      <table>
+        <thead><tr><th>Thời điểm</th><th>DLQ</th><th class="num">Msg mới (+)</th><th class="num">Tổng sau event</th><th>Đã cảnh báo</th><th>Ghi chú phát hiện</th></tr></thead>
+        <tbody>
+          <tr><td class="num" style="text-align:left">14/08 09:15:04</td><td><div class="qname">etc.vehicle-entry.dlq</div><div class="vhost">/etc</div></td><td class="num" style="color:var(--crit);font-weight:700">+12</td><td class="num">12</td><td><span class="pill ok"><span class="d"></span>Telegram 09:16</span></td><td style="font-size:12px;color:var(--text-2)">publish counter 130→142</td></tr>
+          <tr><td class="num" style="text-align:left">13/08 22:47:31</td><td><div class="qname">billing.payment.dlq</div><div class="vhost">/billing</div></td><td class="num" style="color:var(--crit);font-weight:700">+5</td><td class="num">5</td><td><span class="pill ok"><span class="d"></span>Telegram 22:48</span></td><td style="font-size:12px;color:var(--text-2)">publish counter 88→93</td></tr>
+          <tr><td class="num" style="text-align:left">13/08 14:02:11</td><td><div class="qname">etc.vehicle-entry.dlq</div><div class="vhost">/etc</div></td><td class="num" style="color:var(--crit);font-weight:700">+1</td><td class="num">1</td><td><span class="pill ok"><span class="d"></span>Telegram 14:03</span></td><td style="font-size:12px;color:var(--text-2)">publish counter 129→130</td></tr>
+          <tr><td class="num" style="text-align:left">12/08 08:20:45</td><td><div class="qname">etc.transaction.sync.dlq</div><div class="vhost">/etc</div></td><td class="num" style="color:var(--crit);font-weight:700">+9</td><td class="num">9</td><td><span class="pill ok"><span class="d"></span>Telegram 08:21</span></td><td style="font-size:12px;color:var(--text-2)">depth delta (no message_stats)</td></tr>
+          <tr><td class="num" style="text-align:left">10/08 03:11:59</td><td><div class="qname">etc.vehicle-entry.dlq</div><div class="vhost">/etc</div></td><td class="num" style="color:var(--crit);font-weight:700">+28</td><td class="num">28</td><td><span class="pill ok"><span class="d"></span>Telegram 03:12</span></td><td style="font-size:12px;color:var(--text-2)">publish counter 96→124</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREEN 4: ALERTS ============ -->
+<section class="screen" id="alerts">
+  <div class="topbar">
+    <div><h1>Cảnh báo</h1><div class="sub">Lịch sử alert + nhật ký gửi thông báo</div></div>
+    <div class="right"><span class="poll-chip"><span class="dot"></span>Poller OK</span></div>
+  </div>
+  <div class="content">
+    <div class="mocknote"><b>Mockup note:</b> Thể hiện state machine <b>pending → firing → resolved</b> và cơ chế chống spam: dedup key, batch (nhiều alert gộp 1 tin), repeat 4h. Panel bên phải preview đúng format tin Telegram sẽ gửi — review luôn nội dung tin ở đây.</div>
+
+    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+      <span class="filter-chip on">Tất cả (48)</span>
+      <span class="filter-chip">🔴 Firing (2)</span>
+      <span class="filter-chip">🟡 Pending (1)</span>
+      <span class="filter-chip">✅ Resolved (45)</span>
+      <select class="input"><option>Mọi rule</option><option>0 consumer</option><option>DLQ mới</option><option>Poll thất bại</option></select>
+      <select class="input"><option>7 ngày qua</option></select>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1.7fr 1fr">
+      <div class="card">
+        <div class="card-head"><h3>Danh sách alert</h3></div>
+        <table>
+          <thead><tr><th>Trạng thái</th><th>Rule / Đối tượng</th><th>Bắt đầu</th><th>Kéo dài</th><th>Đã gửi</th></tr></thead>
+          <tbody>
+            <tr style="background:var(--crit-soft)">
+              <td><span class="pill crit"><span class="d"></span>FIRING</span></td>
+              <td><b>Không có consumer</b><div class="qname" style="margin-top:2px">etc.transaction.sync</div><div class="vhost">dedup: no_consumer:/etc:etc.transaction.sync</div></td>
+              <td class="num" style="text-align:left">14/08 10:42</td><td>12 phút</td>
+              <td><span class="pill info"><span class="d"></span>TG 10:43 (batch #218)</span></td>
+            </tr>
+            <tr style="background:var(--crit-soft)">
+              <td><span class="pill crit"><span class="d"></span>FIRING</span></td>
+              <td><b>Không có consumer</b><div class="qname" style="margin-top:2px">etc.container-gate.sync</div><div class="vhost">dedup: no_consumer:/etc:etc.container-gate.sync</div></td>
+              <td class="num" style="text-align:left">14/08 10:48</td><td>6 phút</td>
+              <td><span class="pill info"><span class="d"></span>TG 10:49 (batch #219)</span></td>
+            </tr>
+            <tr style="background:var(--warn-soft)">
+              <td><span class="pill warn"><span class="d"></span>PENDING</span></td>
+              <td><b>Không có consumer</b><div class="qname" style="margin-top:2px">billing.invoice.sync</div><div class="vhost">chờ đủ 5 phút (đang 2/5)</div></td>
+              <td class="num" style="text-align:left">14/08 10:52</td><td>2 phút</td>
+              <td><span class="pill muted"><span class="d"></span>Chưa gửi</span></td>
+            </tr>
+            <tr>
+              <td><span class="pill warn"><span class="d"></span>EVENT</span></td>
+              <td><b>DLQ nhận msg mới</b><div class="qname" style="margin-top:2px">etc.vehicle-entry.dlq (+12)</div><div class="vhost">alert 1 lần, không có resolved</div></td>
+              <td class="num" style="text-align:left">14/08 09:15</td><td>—</td>
+              <td><span class="pill info"><span class="d"></span>TG 09:16 (batch #217)</span></td>
+            </tr>
+            <tr>
+              <td><span class="pill ok"><span class="d"></span>RESOLVED</span></td>
+              <td><b>Không có consumer</b><div class="qname" style="margin-top:2px">etc.invoice.sync</div><div class="vhost">firing 47 phút, resolved 08:03</div></td>
+              <td class="num" style="text-align:left">14/08 07:16</td><td>47 phút</td>
+              <td><span class="pill info"><span class="d"></span>TG ×2 (fire + resolve)</span></td>
+            </tr>
+            <tr>
+              <td><span class="pill ok"><span class="d"></span>RESOLVED</span></td>
+              <td><b>Poll RabbitMQ thất bại</b><div class="qname" style="margin-top:2px">rabbitmq.cloud-etc.vn</div><div class="vhost">3 lần liên tiếp · alert queue bị đóng băng trong lúc mất kết nối</div></td>
+              <td class="num" style="text-align:left">11/08 02:14</td><td>4 phút</td>
+              <td><span class="pill info"><span class="d"></span>TG ×2</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="card-head"><h3>Preview tin Telegram (batch #219)</h3></div>
+          <div class="card-body">
+            <div style="background:#eaf3fb;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.65;border:1px solid #d3e5f5">
+              🚨 <b>[bio-queue-monitor] 2 cảnh báo</b> — 10:49 14/08<br><br>
+              🔴 <b>Không có consumer</b> (2 queue):<br>
+              • <code>etc.transaction.sync</code> — 847 msg chờ, 0 consumer, 7 phút<br>
+              • <code>etc.container-gate.sync</code> — 213 msg chờ, 0 consumer, 5 phút<br><br>
+              <span style="color:#5b6b7f">Nhắc lại sau 4h nếu chưa xử lý.<br>Dashboard: https://monitor.cloud-etc.vn</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-3);margin-top:10px">Batch window 60s → nhiều alert cùng lúc gộp thành 1 tin. Tôn trọng rate limit Telegram.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Thống kê gửi 7 ngày</h3></div>
+          <div class="card-body" style="font-size:13px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between"><span>Tin Telegram đã gửi</span><b>31</b></div>
+            <div style="display:flex;justify-content:space-between"><span>Alert đã gộp vào batch</span><b>52</b></div>
+            <div style="display:flex;justify-content:space-between"><span>Tin bị chặn bởi dedup/repeat</span><b style="color:var(--ok)">117</b></div>
+            <div style="display:flex;justify-content:space-between"><span>Gửi thất bại (đã retry OK)</span><b>1</b></div>
+            <div style="display:flex;justify-content:space-between;color:var(--text-3)"><span>Email (phase sau)</span><span>—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREEN 5: REPORTS ============ -->
+<section class="screen" id="reports">
+  <div class="topbar">
+    <div><h1>Báo cáo</h1><div class="sub">Phân tích tổng hợp theo kỳ — nguồn: Postgres (snapshot + events)</div></div>
+    <div class="right">
+      <select class="input"><option>Tuần này (11/08 – 14/08)</option><option>Tuần trước</option><option>Tháng 07/2026</option><option>Tùy chọn…</option></select>
+      <button class="btn primary">⬇ Xuất PDF/CSV</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="mocknote"><b>Mockup note:</b> Báo cáo tổng hợp cho ops/quản lý, query SQL từ dữ liệu lịch sử. Có thể gửi định kỳ qua email (phase sau). Số liệu trả lời câu hỏi: "tuần này đồng bộ ổn không, lỗi tập trung ở đâu, giờ nào hay lỗi?"</div>
+
+    <div class="grid kpis" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px">
+      <div class="card kpi"><div class="label">Sự cố 0-consumer</div><div class="value">7</div><div class="delta">▼ 3 so với tuần trước · tổng 4h12p</div></div>
+      <div class="card kpi"><div class="label">DLQ events</div><div class="value">11</div><div class="delta">+38 messages · ▲ 4 so với tuần trước</div></div>
+      <div class="card kpi"><div class="label">Thời gian xử lý TB</div><div class="value">36p</div><div class="delta">từ firing → resolved</div></div>
+      <div class="card kpi ok"><div class="label">Poll uptime</div><div class="value">99.9%</div><div class="delta">6 lần poll lỗi / 8,640</div></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+      <div class="card">
+        <div class="card-head"><h3>Phân bố sự cố theo giờ trong ngày</h3><span class="hint">tuần này</span></div>
+        <div class="card-body">
+          <svg viewBox="0 0 640 150" width="100%" height="150">
+            <line x1="30" y1="120" x2="630" y2="120" stroke="#e3e8ee"/>
+            <g fill="#2563eb99">
+              <rect x="40" y="100" width="18" height="20" rx="2"/><rect x="65" y="110" width="18" height="10" rx="2"/>
+              <rect x="90" y="60" width="18" height="60" rx="2"/><rect x="115" y="90" width="18" height="30" rx="2"/>
+              <rect x="140" y="115" width="18" height="5" rx="2"/><rect x="165" y="120" width="18" height="0"/>
+              <rect x="190" y="105" width="18" height="15" rx="2"/><rect x="215" y="40" width="18" height="80" rx="2"/>
+              <rect x="240" y="70" width="18" height="50" rx="2"/><rect x="265" y="110" width="18" height="10" rx="2"/>
+              <rect x="290" y="120" width="18" height="0"/><rect x="315" y="115" width="18" height="5" rx="2"/>
+              <rect x="340" y="100" width="18" height="20" rx="2"/><rect x="365" y="30" width="18" height="90" rx="2"/>
+              <rect x="390" y="80" width="18" height="40" rx="2"/><rect x="415" y="110" width="18" height="10" rx="2"/>
+              <rect x="440" y="120" width="18" height="0"/><rect x="465" y="115" width="18" height="5" rx="2"/>
+              <rect x="490" y="105" width="18" height="15" rx="2"/><rect x="515" y="95" width="18" height="25" rx="2"/>
+              <rect x="540" y="110" width="18" height="10" rx="2"/><rect x="565" y="100" width="18" height="20" rx="2"/>
+              <rect x="590" y="115" width="18" height="5" rx="2"/><rect x="615" y="118" width="12" height="2" rx="1"/>
+            </g>
+            <text x="374" y="24" font-size="10" fill="#2563eb" font-weight="700">14h</text>
+            <text x="224" y="34" font-size="10" fill="#2563eb" font-weight="700">7h</text>
+            <text x="40" y="136" font-size="9.5" fill="#8b98a9">0h</text>
+            <text x="315" y="136" font-size="9.5" fill="#8b98a9">11h</text>
+            <text x="615" y="136" font-size="9.5" fill="#8b98a9">23h</text>
+          </svg>
+          <div style="font-size:11.5px;color:var(--text-3)">Đỉnh 7h & 14h — trùng khung giờ cao điểm xe qua trạm → gợi ý kiểm tra scale consumer giờ cao điểm.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Top queue có vấn đề trong kỳ</h3></div>
+        <table>
+          <thead><tr><th>Queue</th><th class="num">Sự cố</th><th class="num">Tổng thời gian</th><th class="num">DLQ msg</th></tr></thead>
+          <tbody>
+            <tr><td><div class="qname">etc.transaction.sync</div></td><td class="num">3</td><td class="num">2h41p</td><td class="num">9</td></tr>
+            <tr><td><div class="qname">etc.vehicle-entry.sync</div></td><td class="num">2</td><td class="num">55p</td><td class="num">13</td></tr>
+            <tr><td><div class="qname">etc.container-gate.sync</div></td><td class="num">1</td><td class="num">28p</td><td class="num">4</td></tr>
+            <tr><td><div class="qname">billing.payment.sync</div></td><td class="num">1</td><td class="num">8p</td><td class="num">12</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Nhật ký sự cố trong kỳ</h3><span class="hint">nguồn: bảng alerts</span></div>
+      <table>
+        <thead><tr><th>Ngày</th><th>Loại</th><th>Đối tượng</th><th>Bắt đầu</th><th>Kết thúc</th><th class="num">Thời lượng</th><th>Ảnh hưởng</th></tr></thead>
+        <tbody>
+          <tr><td>14/08</td><td><span class="pill crit"><span class="d"></span>0 consumer</span></td><td class="qname">etc.transaction.sync</td><td class="num" style="text-align:left">10:42</td><td class="num" style="text-align:left">đang diễn ra</td><td class="num">12p+</td><td style="font-size:12px;color:var(--text-2)">847 msg tồn</td></tr>
+          <tr><td>14/08</td><td><span class="pill warn"><span class="d"></span>DLQ</span></td><td class="qname">etc.vehicle-entry.dlq</td><td class="num" style="text-align:left">09:15</td><td class="num" style="text-align:left">—</td><td class="num">—</td><td style="font-size:12px;color:var(--text-2)">+12 msg lỗi</td></tr>
+          <tr><td>14/08</td><td><span class="pill crit"><span class="d"></span>0 consumer</span></td><td class="qname">etc.invoice.sync</td><td class="num" style="text-align:left">07:16</td><td class="num" style="text-align:left">08:03</td><td class="num">47p</td><td style="font-size:12px;color:var(--text-2)">tồn đỉnh 1,820 msg</td></tr>
+          <tr><td>11/08</td><td><span class="pill info"><span class="d"></span>Poll lỗi</span></td><td class="qname">rabbitmq.cloud-etc.vn</td><td class="num" style="text-align:left">02:14</td><td class="num" style="text-align:left">02:18</td><td class="num">4p</td><td style="font-size:12px;color:var(--text-2)">mất 8 chu kỳ dữ liệu</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="footer-note">
+      <b>bio-queue-monitor</b> · mockup v1 · 14/08/2026 · Các màn hình dùng dữ liệu mẫu minh họa. Phạm vi: monitor RabbitMQ Cloud qua Management API — plan <code>260814-1051-rabbitmq-cloud-queue-monitor</code>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREEN 6: CONFIG ============ -->
+<section class="screen" id="config">
+  <div class="topbar">
+    <div><h1>Cấu hình</h1><div class="sub">Thay đổi có hiệu lực từ chu kỳ poll kế tiếp, không cần restart</div></div>
+    <div class="right"><span style="font-size:12px;color:var(--text-3)">Sửa lần cuối: 12/08 bởi admin</span></div>
+  </div>
+  <div class="content">
+    <div class="mocknote"><b>Mockup note:</b> Config chia 2 tầng — <b>credentials nhạy cảm</b> (RabbitMQ password, Telegram bot token, SMTP password) đặt qua <b>env var</b>, UI chỉ hiển thị masked + trạng thái, không sửa được từ web. Phần còn lại (pattern, ngưỡng, kênh nhận) lưu DB, sửa trực tiếp tại đây. Thanh Lưu nổi dưới cùng khi có thay đổi.</div>
+
+    <!-- 1. Ket noi -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>🔌 Kết nối RabbitMQ</h3><div class="right"><span class="pill ok"><span class="d"></span>Đã kết nối · 12ms</span><button class="btn">Kiểm tra kết nối</button></div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="flabel">Management API URL<small>từ env <code>RMQ_MGMT_URL</code></small></div>
+          <div class="fctl"><input class="input" style="min-width:340px" value="https://rabbitmq.cloud-etc.vn:15672" disabled></div>
+          <div class="flabel">Tài khoản<small>quyền monitoring là đủ, không cần admin</small></div>
+          <div class="fctl"><input class="input" value="monitor-svc" disabled><span class="masked">••••••••••</span><span class="pill muted"><span class="d"></span>env var</span></div>
+          <div class="flabel">Vhosts theo dõi</div>
+          <div class="fctl">
+            <div class="tag-input"><span class="tag">/etc <span class="x">✕</span></span><span class="tag">/billing <span class="x">✕</span></span><span class="tag">/ops <span class="x">✕</span></span><input style="border:none;outline:none;font-size:12px;min-width:80px;font-family:inherit" placeholder="+ thêm vhost"></div>
+          </div>
+          <div class="flabel">Chu kỳ poll</div>
+          <div class="fctl"><input class="input" style="min-width:70px;width:70px" value="30"><span class="unit">giây (khuyến nghị 30–60)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Queue & DLQ -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>📬 Queue &amp; DLQ</h3><span class="hint">pattern dạng glob, áp dụng cho mọi vhost đã chọn</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="flabel">Tự động phát hiện queue<small>tắt = chỉ theo dõi danh sách chỉ định</small></div>
+          <div class="fctl"><span class="toggle on"></span><span class="unit">Bật — theo dõi mọi queue khớp pattern</span></div>
+          <div class="flabel">Include patterns</div>
+          <div class="fctl"><div class="tag-input"><span class="tag">etc.* <span class="x">✕</span></span><span class="tag">billing.* <span class="x">✕</span></span><input style="border:none;outline:none;font-size:12px;min-width:80px;font-family:inherit" placeholder="+ thêm pattern"></div></div>
+          <div class="flabel">Exclude patterns</div>
+          <div class="fctl"><div class="tag-input"><span class="tag excl">*.tmp <span class="x">✕</span></span><span class="tag excl">amq.* <span class="x">✕</span></span><input style="border:none;outline:none;font-size:12px;min-width:80px;font-family:inherit" placeholder="+ thêm pattern"></div></div>
+          <div class="flabel">Pattern nhận diện DLQ<small>queue khớp → xử lý theo rule DLQ</small></div>
+          <div class="fctl"><div class="tag-input"><span class="tag">*.dlq <span class="x">✕</span></span><span class="tag">dlx.* <span class="x">✕</span></span><input style="border:none;outline:none;font-size:12px;min-width:80px;font-family:inherit" placeholder="+ thêm pattern"></div></div>
+        </div>
+        <div style="margin-top:14px;background:var(--primary-soft);border:1px solid #d7e4fc;border-radius:8px;padding:10px 14px;font-size:12.5px;display:flex;align-items:center;gap:10px">
+          <span>🔎</span><span>Với cấu hình hiện tại: khớp <b>24 queue</b> (16 queue thường + 8 DLQ) · 2 queue bị exclude</span>
+          <button class="btn" style="margin-left:auto">Xem danh sách khớp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Rule canh bao -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>🔔 Rule cảnh báo</h3><span class="hint">ngưỡng global — có thể override theo từng queue</span></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="flabel">Queue không có consumer<small>rule trạng thái: firing khi vi phạm liên tục, có tin resolved</small></div>
+          <div class="fctl">
+            <span class="toggle on"></span>
+            <span class="unit">firing khi</span><input class="input" style="min-width:60px;width:60px" value="1"><span class="unit">msg chờ trở lên và 0 consumer kéo dài</span>
+            <input class="input" style="min-width:60px;width:60px" value="5"><span class="unit">phút</span>
+          </div>
+          <div class="flabel">DLQ nhận message mới<small>rule sự kiện: bắn 1 lần mỗi lần phát hiện, không có resolved</small></div>
+          <div class="fctl"><span class="toggle on"></span><span class="unit">cảnh báo khi phát hiện</span><input class="input" style="min-width:60px;width:60px" value="1"><span class="unit">msg mới trở lên giữa 2 chu kỳ poll</span></div>
+          <div class="flabel">Poll RabbitMQ thất bại<small>đóng băng đánh giá rule khác trong lúc mất kết nối</small></div>
+          <div class="fctl"><span class="toggle on"></span><span class="unit">cảnh báo sau</span><input class="input" style="min-width:60px;width:60px" value="3"><span class="unit">lần thất bại liên tiếp</span></div>
+          <div class="flabel">Backlog lớn (tùy chọn)<small>cảnh báo dù vẫn có consumer</small></div>
+          <div class="fctl"><span class="toggle"></span><span class="unit">firing khi ready vượt</span><input class="input" style="min-width:80px;width:80px" value="5000" disabled><span class="unit">msg trong</span><input class="input" style="min-width:60px;width:60px" value="10" disabled><span class="unit">phút</span></div>
+        </div>
+
+        <div style="margin-top:16px">
+          <div style="font-size:12.5px;font-weight:650;margin-bottom:8px">Override theo queue <span style="font-weight:400;color:var(--text-3)">(2)</span></div>
+          <table>
+            <thead><tr><th>Queue pattern</th><th>Rule</th><th>Ngưỡng riêng</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="qname">etc.transaction.sync</td><td><span class="pill crit"><span class="d"></span>0 consumer</span></td><td style="font-size:12.5px">kéo dài <b>2 phút</b> (queue trọng yếu — bắn sớm hơn)</td><td><button class="btn">Sửa</button> <button class="btn">Xóa</button></td></tr>
+              <tr><td class="qname">ops.heartbeat</td><td><span class="pill muted"><span class="d"></span>Tất cả</span></td><td style="font-size:12.5px"><b>Tắt cảnh báo</b> (queue kỹ thuật)</td><td><button class="btn">Sửa</button> <button class="btn">Xóa</button></td></tr>
+            </tbody>
+          </table>
+          <button class="btn" style="margin-top:10px">+ Thêm override</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Kenh canh bao -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h3>📤 Kênh cảnh báo &amp; chống spam</h3></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="flabel">Batch window<small>gom các alert phát sinh gần nhau thành 1 tin</small></div>
+          <div class="fctl"><input class="input" style="min-width:60px;width:60px" value="60"><span class="unit">giây</span></div>
+          <div class="flabel">Nhắc lại khi chưa xử lý</div>
+          <div class="fctl"><input class="input" style="min-width:60px;width:60px" value="4"><span class="unit">giờ / lần, cho alert còn firing</span></div>
+          <div class="flabel">Gửi tin khi resolved</div>
+          <div class="fctl"><span class="toggle on"></span><span class="unit">Bật — báo lại khi sự cố tự hết</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px">
+          <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <span style="font-size:18px">✈️</span><b style="font-size:13.5px">Telegram</b>
+              <span class="pill ok"><span class="d"></span>Hoạt động</span>
+              <span class="toggle on" style="margin-left:auto"></span>
+            </div>
+            <div class="form-grid" style="grid-template-columns:110px 1fr;gap:10px 14px">
+              <div class="flabel" style="font-size:12.5px">Bot token</div>
+              <div class="fctl"><span class="masked">7912••••••••:AAG••••••••</span><span class="pill muted"><span class="d"></span>env var</span></div>
+              <div class="flabel" style="font-size:12.5px">Chat/Group ID</div>
+              <div class="fctl"><input class="input" style="min-width:180px" value="-1002481937265"></div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+              <button class="btn">Gửi tin thử</button>
+              <span style="font-size:11.5px;color:var(--text-3)">Tin thử gần nhất: 12/08 15:30 ✓</span>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius);padding:16px;opacity:.65">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <span style="font-size:18px">✉️</span><b style="font-size:13.5px">Email (SMTP)</b>
+              <span class="pill muted"><span class="d"></span>Chưa cấu hình · phase sau</span>
+              <span class="toggle" style="margin-left:auto"></span>
+            </div>
+            <div class="form-grid" style="grid-template-columns:110px 1fr;gap:10px 14px">
+              <div class="flabel" style="font-size:12.5px">SMTP host</div>
+              <div class="fctl"><input class="input" placeholder="smtp.company.vn:587" disabled></div>
+              <div class="flabel" style="font-size:12.5px">Người nhận</div>
+              <div class="fctl"><input class="input" placeholder="ops@company.vn, it@company.vn" disabled></div>
+            </div>
+            <div style="margin-top:12px"><button class="btn" disabled>Gửi tin thử</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="save-bar">
+      <span class="unsaved">● Có 2 thay đổi chưa lưu</span>
+      <button class="btn">Hủy thay đổi</button>
+      <button class="btn primary">💾 Lưu cấu hình</button>
+    </div>
+
+    <div class="footer-note">
+      <b>bio-queue-monitor</b> · mockup v1.1 · 14/08/2026 · Màn cấu hình: pattern/ngưỡng/kênh lưu DB, credentials qua env var (chỉ hiển thị masked).
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+  document.querySelectorAll('.nav-item').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      document.querySelectorAll('.nav-item').forEach(function(b){b.classList.remove('active')});
+      document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.screen).classList.add('active');
+      window.scrollTo(0,0);
+    });
+  });
+</script>
+</body>
+</html>
