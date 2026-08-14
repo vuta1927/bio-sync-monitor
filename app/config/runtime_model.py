@@ -39,6 +39,7 @@ class RuntimeConfig(BaseModel):
     # --- alert dispatch / anti-spam ---
     alert_batch_window_seconds: int = Field(60, ge=1)
     alert_repeat_interval_minutes: int = Field(240, ge=1)
+    alert_resolve_grace_cycles: int = Field(1, ge=0)
     alert_send_resolved: bool = True
     dlq_resolve_after_minutes: int = Field(60, ge=1)
 
@@ -74,6 +75,7 @@ class RuntimeConfig(BaseModel):
             rule_scrape_fail_after=settings.scrape_fail_alert_after,
             alert_batch_window_seconds=settings.alert_batch_window_seconds,
             alert_repeat_interval_minutes=settings.alert_repeat_interval_minutes,
+            alert_resolve_grace_cycles=settings.alert_resolve_grace_cycles,
             alert_send_resolved=settings.alert_send_resolved,
             telegram_enabled=settings.telegram_enabled,
             telegram_chat_id=settings.telegram_chat_id,

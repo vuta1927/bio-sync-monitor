@@ -49,3 +49,7 @@ class EvaluationResult:
     conditions: list[Condition] = field(default_factory=list)
     dlq_events: list[DlqEvent] = field(default_factory=list)
     frozen: bool = False  # True ⇒ poll failed; phase 04 must not resolve alerts
+    # dedup_keys of every (rule, queue) combo actually evaluated this cycle — lets
+    # phase 04 tell "queue left scope" (key absent here) from "condition recovered"
+    # (key present here but absent from `conditions`).
+    in_scope_keys: frozenset[str] = field(default_factory=frozenset)

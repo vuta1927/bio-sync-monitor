@@ -8,12 +8,19 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 
 from app import __version__
+from app.alerts.channels.telegram_channel import TelegramChannel
+from app.alerts.dispatcher import NotificationDispatcher
+from app.alerts.notification import Notification
+from app.alerts.rate_limiter import RateLimiter
+from app.alerts.test_sender import TestSender
 from app.config import get_settings
 from app.config.config_service import ConfigService
 from app.db.migrate import run_migrations
 from app.db.pool import create_pool
+from app.db.repositories.alert_repo import AlertRepo
 from app.db.repositories.config_repo import ConfigRepo
 from app.db.repositories.dlq_event_repo import DlqEventRepo
+from app.db.repositories.notification_repo import NotificationRepo
 from app.db.repositories.override_repo import OverrideRepo
 from app.db.repositories.poll_run_repo import PollRunRepo
 from app.db.repositories.queue_state_repo import QueueStateRepo
@@ -57,30 +64,62 @@ async def lifespan(app: FastAPI):
     override_repo = OverrideRepo(pool)
     scrape_tracker = ScrapeFailureTracker(await poll_run_repo.leading_failure_count())
     rule_engine = RuleEngine(DlqEventRepo(pool), scrape_tracker)
+
+    alert_repo = AlertRepo(pool)
+    notification_repo = NotificationRepo(pool)
+    telegram_channel = TelegramChannel(
+        bot_token=settings.telegram_bot_token.get_secret_value(),
+        default_chat_id=settings.telegram_chat_id,  # env fallback only; live chat id comes from cfg
+    )
+    channels = {"telegram": telegram_channel}
+    rate_limiters = {"telegram": RateLimiter(max_per_min=settings.telegram_max_msg_per_min)}
+    dispatcher = NotificationDispatcher(
+        config_service=config_service, settings=settings, alert_repo=alert_repo,
+        notification_repo=notification_repo, channels=channels, rate_limiters=rate_limiters,
+    )
+    test_sender = TestSender(notification_repo)
+
     poll_service = PollService(pool, client, config_service, snapshot_repo,
                                state_repo, poll_run_repo,
-                               rule_engine=rule_engine, override_repo=override_repo)
+                               rule_engine=rule_engine, override_repo=override_repo,
+                               alert_repo=alert_repo, dispatcher=dispatcher)
     retention_service = RetentionService(snapshot_repo, state_repo, settings)
+
+    # startup reconciliation: firing alerts never notified (e.g. after a crash
+    # mid-cycle) get queued once — never duplicated on a clean restart.
+    unnotified = await alert_repo.firing_unnotified()
+    if unnotified:
+        await dispatcher.enqueue([Notification("firing", row) for row in unnotified])
+        logger.info("startup reconciliation: queued %s un-notified firing alerts", len(unnotified))
 
     tasks = [
         asyncio.create_task(poll_service.run_forever(), name="poller"),
         asyncio.create_task(retention_service.run_forever(), name="retention"),
+        asyncio.create_task(dispatcher.run_forever(), name="dispatcher"),
     ]
     app.state.pool = pool
     app.state.config_service = config_service
     app.state.poll_service = poll_service
     app.state.mgmt_client = client
+    app.state.dispatcher = dispatcher
+    app.state.test_sender = test_sender
+    app.state.alert_repo = alert_repo
+    app.state.notification_repo = notification_repo
+    app.state.channels = channels
+    app.state.rate_limiters = rate_limiters
 
     yield
 
     poll_service.stop()
     retention_service.stop()
+    dispatcher.stop()
     _, pending = await asyncio.wait(tasks, timeout=10)
     for task in pending:  # stop-event should suffice; cancel is the backstop
         task.cancel()
         with suppress(asyncio.CancelledError):
             await task
     await client.aclose()
+    await telegram_channel.aclose()
     try:
         # a leaked/unreleased connection would make close() wait forever
         await asyncio.wait_for(pool.close(), timeout=10)

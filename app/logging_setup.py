@@ -33,6 +33,11 @@ def configure_logging(level: str = "INFO") -> None:
         logging.getLogger(name).handlers.clear()
         logging.getLogger(name).propagate = True
 
+    # httpx logs full request URLs at INFO — the Telegram bot token lives in the
+    # URL path (/bot<token>/sendMessage), so this must stay above INFO regardless
+    # of LOG_LEVEL, not just for RabbitMQ Management API calls.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
 
 def _mask_value(key: str, value: Any) -> Any:
     if isinstance(value, SecretStr):

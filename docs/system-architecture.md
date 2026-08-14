@@ -1,6 +1,6 @@
 # System Architecture
 
-**Updated:** 2026-08-14 · Phase 3 (rule engine + DLQ events live; alerting/dashboard land in phases 4–5)
+**Updated:** 2026-08-14 · Phase 4 (alert engine + Telegram live; dashboard/config UI land in phase 5)
 
 ```
                         ┌──────────────────────────────────────────────┐
@@ -38,8 +38,15 @@
 | `rules/no_consumer_rule.py`, `high_backlog_rule.py` | state-alert conditions (ready>0 & 0 consumers; optional backlog threshold) | 3 |
 | `rules/dlq_growth_rule.py` | DLQ arrival detection: publish-counter primary, depth-delta fallback | 3 |
 | `rules/scrape_failure_tracker.py` | consecutive poll-failure counter, seeded from `poll_runs` at boot | 3 |
-| `rules/engine.py` | orchestrates enabled rules per cycle; freezes evaluation on poll failure | 3 |
-| `main.py` | app factory, lifespan wiring (pool → migrations → config → rule engine → tasks), `/healthz` | 1–3 |
+| `rules/engine.py` | orchestrates enabled rules per cycle; freezes evaluation on poll failure; computes `in_scope_keys` | 3 |
+| `alerts/rule_spec.py` | per-rule lifecycle (state vs event kind, `for`/resolve-after durations) from `RuntimeConfig` | 4 |
+| `alerts/state_machine.py` | `reconcile()`: pending→firing→resolved, silent out-of-scope resolution, per-queue `for` override | 4 |
+| `alerts/dispatcher.py` | bounded buffer, batch-window flusher (live cfg), retry+persist per channel | 4 |
+| `alerts/message_formatter.py` | batch → Telegram text, HTML-escaped, 4096-char split, VN wording matching the mockup | 4 |
+| `alerts/rate_limiter.py` | async token bucket (Telegram ~20/min) | 4 |
+| `alerts/channels/telegram_channel.py` | Bot API `sendMessage`, 429/retry_after handling, `target_override` for test-send | 4 |
+| `alerts/test_sender.py` | immediate test-send bypassing the batch buffer, 30s per-channel cooldown | 4 |
+| `main.py` | app factory, lifespan wiring (pool → migrations → config → rule engine → alerting → tasks), `/healthz` | 1–4 |
 
 ## Data flow (implemented)
 
@@ -50,7 +57,17 @@ record `poll_runs` → `PollResult{cfg, samples, previous}` → `RuleEngine.eval
   consecutive failures) — prevents phantom "resolved" floods on outage
 - poll ok ⇒ per-queue overrides resolved once, then `no_consumer_backlog` / `high_backlog`
   (off by default) / `dlq_growth` evaluated; DLQ arrivals persisted to `dlq_events`
-- `EvaluationResult{conditions, dlq_events, frozen}` awaits the phase-4 alert state machine
+- `EvaluationResult{conditions, dlq_events, frozen, in_scope_keys}` → `state_machine.reconcile()`:
+  - `frozen` ⇒ resolution pass skipped entirely (no phantom "resolved" during an outage)
+  - condition present ⇒ new alert (`pending` for state rules, `firing` immediately for event
+    rules) or advance existing (`pending→firing` after `for` elapses, `firing` repeats after
+    `alert_repeat_interval_minutes`, event alerts accumulate `event_total`)
+  - condition absent: `pending` ⇒ deleted silently; `firing` with key outside `in_scope_keys`
+    (pattern/override change, queue gone) ⇒ resolved **silently**; otherwise resolved normally
+    after a grace period, with a notification unless `alert_send_resolved=false`
+  - `Notification`s → `NotificationDispatcher`: buffered, flushed on batch-window/count,
+    formatted (`message_formatter`, matches the mockup's Telegram preview), rate-limited,
+    sent with retry — failure never advances `last_notified_at` (natural retry next cycle)
 
 Dev note: host may run a native Postgres on 5432 — dev compose maps container Postgres to
 `127.0.0.1:15432` (also dodges Windows/Hyper-V excluded port ranges 55xxx).

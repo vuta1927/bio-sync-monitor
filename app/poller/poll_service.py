@@ -13,8 +13,11 @@ from datetime import UTC, datetime
 
 import asyncpg
 
+from app.alerts import state_machine
+from app.alerts.dispatcher import NotificationDispatcher
 from app.config.config_service import ConfigService
 from app.config.runtime_model import EffectiveConfig
+from app.db.repositories.alert_repo import AlertRepo
 from app.db.repositories.poll_run_repo import PollRunRepo
 from app.db.repositories.queue_state_repo import PrevState, QueueStateRepo, StateKey
 from app.db.repositories.snapshot_repo import SnapshotRepo
@@ -55,6 +58,8 @@ class PollService:
         poll_run_repo: PollRunRepo,
         rule_engine: RuleEngine | None = None,
         override_repo=None,
+        alert_repo: AlertRepo | None = None,
+        dispatcher: NotificationDispatcher | None = None,
     ):
         self._pool = pool
         self._client = client
@@ -64,6 +69,8 @@ class PollService:
         self._poll_run_repo = poll_run_repo
         self._rule_engine = rule_engine
         self._override_repo = override_repo
+        self._alert_repo = alert_repo
+        self._dispatcher = dispatcher
         self._stop = asyncio.Event()
         self._single_flight = asyncio.Lock()
         self.last_result: PollResult | None = None
@@ -150,6 +157,13 @@ class PollService:
             if self._rule_engine is not None:
                 overrides = await self._override_repo.list_all() if self._override_repo else []
                 self.last_evaluation = await self._rule_engine.evaluate(result, overrides)
+                if self._alert_repo is not None:
+                    notifications = await state_machine.reconcile(
+                        self.last_evaluation.conditions, self.last_evaluation.frozen, ts,
+                        cfg.runtime, self.last_evaluation.in_scope_keys, self._alert_repo,
+                    )
+                    if notifications and self._dispatcher is not None:
+                        await self._dispatcher.enqueue(notifications)
             return result
 
     async def _fetch_and_persist(

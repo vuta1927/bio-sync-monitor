@@ -1,7 +1,9 @@
 """Shared test data builders."""
 
+from app.db.repositories.alert_repo import AlertRow
 from app.db.repositories.queue_state_repo import PrevState
 from app.rabbitmq.queue_sample import QueueSample
+from app.rules.condition import Condition, make_key
 
 
 def sample(
@@ -36,3 +38,54 @@ def prev_state(
         messages_unacked=messages_unacked, consumers=consumers,
         publish_total=publish_total, is_dlq=is_dlq,
     )
+
+
+def condition(
+    rule: str = "no_consumer_backlog",
+    vhost: str = "/",
+    queue: str = "demo",
+    severity: str = "warning",
+    annotations: dict | None = None,
+    observed_at=None,
+) -> Condition:
+    return Condition(
+        dedup_key=make_key(rule, vhost, queue), rule=rule, severity=severity,
+        vhost=vhost, queue=queue, labels={"vhost": vhost, "queue": queue, "rule": rule},
+        annotations=annotations or {}, observed_at=observed_at,
+    )
+
+
+class FakeAlertRepo:
+    """In-memory stand-in for AlertRepo, matching its full method surface."""
+
+    def __init__(self):
+        self.rows: dict[int, AlertRow] = {}
+        self._next_id = 1
+
+    async def load_active(self) -> dict[str, AlertRow]:
+        return {row.dedup_key: row for row in self.rows.values() if row.state != "resolved"}
+
+    async def insert(self, row: AlertRow) -> int:
+        row.id = self._next_id
+        self.rows[row.id] = row
+        self._next_id += 1
+        return row.id
+
+    async def update(self, row: AlertRow) -> None:
+        self.rows[row.id] = row
+
+    async def delete(self, alert_id: int) -> None:
+        self.rows.pop(alert_id, None)
+
+    async def touch_notified(self, alert_ids: list[int], now) -> None:
+        for alert_id in alert_ids:
+            row = self.rows.get(alert_id)
+            if row:
+                row.last_notified_at = now
+                row.notify_count += 1
+
+    async def firing_unnotified(self) -> list[AlertRow]:
+        return [r for r in self.rows.values() if r.state == "firing" and r.last_notified_at is None]
+
+    async def list_history(self, limit: int = 200) -> list[AlertRow]:
+        return sorted(self.rows.values(), key=lambda r: r.first_seen, reverse=True)[:limit]

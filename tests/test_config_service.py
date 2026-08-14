@@ -46,6 +46,21 @@ def test_runtime_config_has_no_secret_fields():
     assert leaked == []
 
 
+def test_from_settings_maps_every_alert_anti_spam_field():
+    """Regression: alert_resolve_grace_cycles was defined on Settings but missing
+    from RuntimeConfig/from_settings — silent AttributeError deep in the alert
+    state machine at runtime, caught only because a test happened to touch it."""
+    settings = make_settings(
+        alert_batch_window_seconds=45, alert_repeat_interval_minutes=99,
+        alert_resolve_grace_cycles=3, alert_send_resolved=False,
+    )
+    runtime = RuntimeConfig.from_settings(settings)
+    assert runtime.alert_batch_window_seconds == 45
+    assert runtime.alert_repeat_interval_minutes == 99
+    assert runtime.alert_resolve_grace_cycles == 3
+    assert runtime.alert_send_resolved is False
+
+
 async def test_seed_and_reload_uses_db():
     svc, repo = service()
     await svc.seed_if_absent()
