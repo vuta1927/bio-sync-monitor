@@ -74,24 +74,37 @@ public sealed partial class ContractFixtureTests
     }
 
     [Fact]
-    public void DotNetMigrationsRemainByteForByteEqualToPythonMigrations()
+    public void DotNetMigrationsAreCompleteAndOrdered()
     {
+        // The Python source (app/db/migrations) that these files were once byte-for-byte
+        // verified against was removed in the Phase 7 cutover (see deviation-ledger.md and
+        // plans/260815-0915-dotnet10-parity-rewrite/reports/ for the historical comparison
+        // evidence) — this now guards structural integrity of the migration set itself.
         var repository = FindRepositoryRoot();
-        var pythonDirectory = Path.Combine(repository, "app", "db", "migrations");
         var dotnetDirectory = Path.Combine(repository, "src", "BioQueueMonitor", "Data", "Migrations");
-        var pythonFiles = Directory.GetFiles(pythonDirectory, "*.sql").Order(StringComparer.Ordinal).ToArray();
-        var dotnetFiles = Directory.GetFiles(dotnetDirectory, "*.sql").Order(StringComparer.Ordinal).ToArray();
+        var dotnetFiles = Directory.GetFiles(dotnetDirectory, "*.sql")
+            .Select(Path.GetFileName)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
 
-        Assert.Equal(pythonFiles.Select(Path.GetFileName), dotnetFiles.Select(Path.GetFileName));
-        for (var index = 0; index < pythonFiles.Length; index++)
-        {
-            Assert.Equal(File.ReadAllBytes(pythonFiles[index]), File.ReadAllBytes(dotnetFiles[index]));
-        }
+        Assert.Equal(
+            [
+                "001-init-queue-tables.sql",
+                "002-runtime-config.sql",
+                "003-dlq-events.sql",
+                "004-alerts.sql",
+                "005-report-indexes.sql",
+            ],
+            dotnetFiles);
     }
 
     [Fact]
-    public void ParityManifestMapsEveryPythonTest()
+    public void ParityManifestIsStructurallyValidAndFullyEvidenced()
     {
+        // The live Python test suite this manifest was built and verified against was
+        // removed in the Phase 7 cutover — it now stands as frozen historical evidence
+        // (229 Python scenarios mapped to their C# counterparts) rather than a live
+        // comparison target, so this only guards the manifest's own structural invariants.
         var repository = FindRepositoryRoot();
         var manifestPath = Path.Combine(
             repository,
@@ -101,15 +114,10 @@ public sealed partial class ContractFixtureTests
         using var manifest = JsonDocument.Parse(File.ReadAllText(manifestPath));
         var entries = manifest.RootElement.GetProperty("tests").EnumerateArray().ToArray();
         var sources = entries.Select(entry => entry.GetProperty("source").GetString()).ToArray();
-        var discovered = DiscoverPythonTests(repository);
-        var mapped = sources
-            .Select(source => ManifestLineNumberRegex().Replace(source!, "::"))
-            .ToHashSet(StringComparer.Ordinal);
 
         Assert.Equal(229, manifest.RootElement.GetProperty("source_test_count").GetInt32());
         Assert.Equal(229, entries.Length);
         Assert.Equal(entries.Length, sources.Distinct(StringComparer.Ordinal).Count());
-        Assert.True(discovered.SetEquals(mapped), "Parity manifest must map every Python test.");
         var allowedStatuses = manifest.RootElement
             .GetProperty("allowed_statuses")
             .EnumerateArray()
@@ -127,28 +135,6 @@ public sealed partial class ContractFixtureTests
             }
         });
     }
-
-    private static HashSet<string> DiscoverPythonTests(string repository)
-    {
-        var testsRoot = Path.Combine(repository, "tests");
-        var discovered = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var file in Directory.GetFiles(testsRoot, "*.py", SearchOption.AllDirectories))
-        {
-            var relative = Path.GetRelativePath(repository, file).Replace('\\', '/');
-            foreach (Match match in PythonTestRegex().Matches(File.ReadAllText(file)))
-            {
-                discovered.Add($"{relative}::{match.Groups[1].Value}");
-            }
-        }
-
-        return discovered;
-    }
-
-    [GeneratedRegex(@":\d+::")]
-    private static partial Regex ManifestLineNumberRegex();
-
-    [GeneratedRegex(@"(?m)^(?:async )?def (test_[A-Za-z0-9_]+)\(")]
-    private static partial Regex PythonTestRegex();
 
     [GeneratedRegex(
         @"(?im)(-----BEGIN [A-Z ]*PRIVATE KEY-----|authorization\s*[:=]\s*(?:basic|bearer)\s+|\b\d{8,10}:[A-Za-z0-9_-]{20,}\b|password\s*=\s*[^;\s]+)")]
