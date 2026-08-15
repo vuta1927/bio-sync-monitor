@@ -20,3 +20,5 @@ Dockerfile
 .husky/
 scripts/
 *.md
+**/bin/
+**/obj/

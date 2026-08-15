@@ -7,18 +7,28 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# .NET
+**/bin/
+**/obj/
+TestResults/
+
 # Environment & secrets
 .env
 .env.local
 
 # Local data / artifacts
-data/
+/data/
 *.log
 
 # OS / editor
 .DS_Store
 Thumbs.db
 
-# Claude Code tooling (skills, hooks, agent config, session state) —
-# local dev tooling, not part of the shipped product
+# AI coding-agent tooling (skills, hooks, agent config, session state) —
+# local dev tooling from the claudekit-engineer boilerplate, not part of the
+# shipped bio-queue-monitor product
 .claude/
+.agents/
+.codex/
+.husky/
+scripts/
