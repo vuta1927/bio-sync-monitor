@@ -1,0 +1,9 @@
+{
+  "kind": "firing",
+  "rule": "no_consumer_backlog",
+  "vhost": "/synthetic",
+  "queue": "orders.synthetic",
+  "ready": 10,
+  "consumers": 0,
+  "observed_at": "2026-08-15T02:15:00Z"
+}

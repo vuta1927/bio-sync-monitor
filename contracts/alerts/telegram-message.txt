@@ -1,0 +1,6 @@
+🚨 [bio-queue-monitor] 1 cảnh báo — 09:15 15/08
+
+[Không có consumer] (1)
+• /synthetic orders.synthetic — 10 msg chờ, 0 consumer, 10 phút
+
+Nhắc lại sau 4h nếu chưa xử lý.

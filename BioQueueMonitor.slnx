@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BioQueueMonitor/BioQueueMonitor.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BioQueueMonitor.UnitTests/BioQueueMonitor.UnitTests.csproj" />
+    <Project Path="tests/BioQueueMonitor.IntegrationTests/BioQueueMonitor.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

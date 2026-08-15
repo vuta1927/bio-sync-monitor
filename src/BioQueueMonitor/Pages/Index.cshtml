@@ -1,0 +1,51 @@
+@page
+@model BioQueueMonitor.Web.Pages.IndexModel
+<div class="topbar">
+  <div><h1>Tổng quan</h1><div class="sub">Trạng thái đồng bộ RabbitMQ Cloud</div></div>
+  <div class="right">
+    <span class="pill @(Model.LastPollOk == true ? "ok" : "crit")"><span class="d"></span>@(Model.LastPollOk == true ? "Poller OK" : "Poller lỗi")</span>
+    <button class="btn" id="poll-now-btn" onclick="pollNow()">🔄 Poll ngay</button>
+  </div>
+</div>
+<div class="content">
+  <div class="grid kpis" style="margin-bottom:16px">
+    <div class="card kpi"><div class="label">Queue theo dõi</div><div class="value">@Model.Queues.Count</div></div>
+    <div class="card kpi @(Model.ActiveAlerts > 0 ? "crit" : "")"><div class="label">Alert đang firing</div><div class="value">@Model.ActiveAlerts</div></div>
+    <div class="card kpi @(Model.PendingAlerts > 0 ? "warn" : "")"><div class="label">Alert pending</div><div class="value">@Model.PendingAlerts</div></div>
+    <div class="card kpi @(Model.DlqToday > 0 ? "warn" : "")"><div class="label">DLQ events hôm nay</div><div class="value">@Model.DlqToday</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Queue cần chú ý</h3><span class="hint">vi phạm rule tại thời điểm hiện tại</span></div>
+    @if (Model.StuckQueues.Count > 0)
+    {
+      <table>
+        <thead><tr><th>Queue</th><th class="num">Ready</th><th class="num">Consumers</th></tr></thead>
+        <tbody>
+        @foreach (var q in Model.StuckQueues)
+        {
+          <tr><td><div class="qname">@q.Queue</div><div class="vhost">@q.Vhost</div></td>
+          <td class="num" style="color:var(--crit);font-weight:700">@q.MessagesReady</td>
+          <td class="num" style="color:var(--crit);font-weight:700">@q.Consumers</td></tr>
+        }
+        </tbody>
+      </table>
+    }
+    else
+    {
+      <div class="card-body" style="text-align:center;color:var(--text-3)">✅ Không có queue nào vi phạm rule</div>
+    }
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Tất cả queue</h3></div>
+    <div id="queue-table-container">
+      <partial name="_QueueTable" model="Model.Queues" />
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script src="/app.js"></script>
+<script>startAutoRefresh('/api/queues');</script>
+}

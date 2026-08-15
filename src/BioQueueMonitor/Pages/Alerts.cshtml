@@ -1,0 +1,81 @@
+@page
+@model BioQueueMonitor.Web.Pages.AlertsModel
+<div class="topbar">
+  <div><h1>Cảnh báo</h1><div class="sub">Lịch sử alert + nhật ký gửi thông báo</div></div>
+</div>
+<div class="content">
+  <div class="grid" style="grid-template-columns:1.6fr 1fr">
+    <div class="card">
+      <div class="card-head"><h3>Danh sách alert</h3><span class="hint">@Model.Alerts.Count gần nhất</span></div>
+      <table>
+        <thead><tr><th>Trạng thái</th><th>Rule / Đối tượng</th><th>Bắt đầu</th><th class="num">Notify</th></tr></thead>
+        <tbody>
+        @if (Model.Alerts.Count == 0)
+        {
+          <tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:24px">Chưa có alert nào</td></tr>
+        }
+        else
+        {
+          @foreach (var a in Model.Alerts)
+          {
+            var rowStyle = a.State == "firing"
+              ? "background:var(--crit-soft)"
+              : a.State == "pending" ? "background:var(--warn-soft)" : "";
+            <tr style="@rowStyle">
+              <td>
+              @if (a.State == "firing")
+              {
+                <span class="pill crit"><span class="d"></span>FIRING</span>
+              }
+              else if (a.State == "pending")
+              {
+                <span class="pill warn"><span class="d"></span>PENDING</span>
+              }
+              else
+              {
+                <span class="pill ok"><span class="d"></span>RESOLVED</span>
+              }
+              </td>
+              <td><b>@a.Rule</b><div class="qname" style="margin-top:2px">@a.Queue</div><div class="vhost">@a.Vhost</div></td>
+              <td class="num" style="text-align:left">@Model.FormatTs(a.FirstSeen)</td>
+              <td class="num">@a.NotifyCount</td>
+            </tr>
+          }
+        }
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Nhật ký gửi thông báo</h3></div>
+      <table>
+        <thead><tr><th>Thời gian</th><th>Kênh</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        @if (Model.Notifications.Count == 0)
+        {
+          <tr><td colspan="3" style="text-align:center;color:var(--text-3);padding:20px">Chưa có tin nào</td></tr>
+        }
+        else
+        {
+          @foreach (var n in Model.Notifications)
+          {
+            <tr>
+              <td style="font-size:11px">@Model.FormatTs(n.Ts)</td>
+              <td>@n.Channel</td>
+              <td>
+              @if (n.Status == "sent")
+              {
+                <span class="pill ok"><span class="d"></span>sent</span>
+              }
+              else
+              {
+                <span class="pill crit"><span class="d"></span>failed</span>
+              }
+              </td>
+            </tr>
+          }
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

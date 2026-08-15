@@ -1,0 +1,58 @@
+@using BioQueueMonitor.Data.Repositories
+@model IReadOnlyList<CurrentQueueRow>
+<table id="queue-table">
+  <thead><tr>
+    <th data-sort="queue">Queue</th><th>Loại</th><th>Trạng thái</th>
+    <th class="num" data-sort="messages_ready">Ready</th>
+    <th class="num" data-sort="messages_unacked">Unacked</th>
+    <th class="num" data-sort="consumers">Consumers</th>
+    <th class="num" data-sort="publish_rate">Publish /s</th>
+    <th class="num" data-sort="deliver_rate">Deliver /s</th>
+  </tr></thead>
+  <tbody>
+  @if (Model.Count == 0)
+  {
+    <tr><td colspan="8" style="text-align:center;color:var(--text-3);padding:24px">Chưa có dữ liệu — chờ chu kỳ poll đầu tiên</td></tr>
+  }
+  else
+  {
+    @foreach (var q in Model)
+    {
+      var stuck = !q.IsDlq && q.Consumers == 0 && q.MessagesReady > 0;
+      var stuckStyle = stuck ? "color:var(--crit);font-weight:700" : "";
+      <tr>
+        <td><div class="qname">@q.Queue</div><div class="vhost">@q.Vhost</div></td>
+        <td>
+        @if (q.IsDlq)
+        {
+          <span class="pill info"><span class="d"></span>DLQ</span>
+        }
+        else
+        {
+          <span class="pill muted">queue</span>
+        }
+        </td>
+        <td>
+        @if (stuck)
+        {
+          <span class="pill crit"><span class="d"></span>0 consumer</span>
+        }
+        else if (q.IsDlq && q.Messages > 0)
+        {
+          <span class="pill warn"><span class="d"></span>có tồn (@q.Messages)</span>
+        }
+        else
+        {
+          <span class="pill ok"><span class="d"></span>Bình thường</span>
+        }
+        </td>
+        <td class="num" style="@stuckStyle">@q.MessagesReady</td>
+        <td class="num">@q.MessagesUnacked</td>
+        <td class="num" style="@stuckStyle">@q.Consumers</td>
+        <td class="num">@q.PublishRate.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)</td>
+        <td class="num">@q.DeliverRate.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)</td>
+      </tr>
+    }
+  }
+  </tbody>
+</table>

@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "name": "orders.synthetic",
+      "vhost": "/synthetic",
+      "messages": 12,
+      "messages_ready": 10,
+      "messages_unacknowledged": 2,
+      "consumers": 0,
+      "message_stats": {"publish": 42, "deliver_get": 30, "ack": 28}
+    }
+  ],
+  "page": 1,
+  "page_count": 1
+}

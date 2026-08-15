@@ -1,0 +1,33 @@
+@model BioQueueMonitor.Web.Pages.ConfigModel
+<div class="card">
+  <div class="card-head">
+    <h3>🔌 Kết nối RabbitMQ</h3>
+    <div class="right">
+      <span class="pill muted" id="test-connection-result"></span>
+      <button class="btn" id="test-connection-btn" type="button">Kiểm tra kết nối</button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="form-grid">
+      <div class="flabel">Management API URL<small>từ env RABBITMQ_MGMT_URL</small></div>
+      <div class="fctl"><input class="input" style="min-width:320px" value="@Model.MgmtUrl" disabled></div>
+
+      <div class="flabel">Tài khoản<small>quyền monitoring, không cần admin</small></div>
+      <div class="fctl">
+        <span class="masked">@Model.SecretHint("rabbitmq_password")</span>
+        <span class="pill muted"><span class="d"></span>env var</span>
+      </div>
+
+      <div class="flabel">Vhosts theo dõi<small>để trống = tất cả vhost</small></div>
+      <div class="fctl"><input class="input cfg-field" data-field="vhosts" data-type="list"
+        style="min-width:280px" value="@string.Join(", ", Model.Cfg.Vhosts)" placeholder="/etc, /billing, /ops"></div>
+
+      <div class="flabel">Chu kỳ poll</div>
+      <div class="fctl">
+        <input class="input cfg-field" data-field="poll_interval_seconds" data-type="int"
+          style="width:70px" value="@Model.Cfg.PollIntervalSeconds">
+        <span class="unit">giây (khuyến nghị 30–60)</span>
+      </div>
+    </div>
+  </div>
+</div>

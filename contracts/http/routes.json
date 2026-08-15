@@ -1,0 +1,34 @@
+{
+  "json": [
+    "GET /api/queues",
+    "GET /api/dlq-events",
+    "GET /api/alerts",
+    "GET /api/notifications",
+    "GET /api/reports/daily",
+    "GET /api/reports/weekly",
+    "GET /api/reports/top-queues",
+    "GET /api/reports/firing-minutes",
+    "POST /api/poll-now",
+    "GET /api/config",
+    "PUT /api/config",
+    "POST /api/config/preview-matches",
+    "POST /api/config/test-connection",
+    "POST /api/config/test-message",
+    "GET /api/config/overrides",
+    "POST /api/config/overrides",
+    "PUT /api/config/overrides/{override_id}",
+    "DELETE /api/config/overrides/{override_id}"
+  ],
+  "pages": ["/", "/queues", "/dlq", "/alerts", "/reports", "/config"],
+  "public": ["GET /healthz"],
+  "authentication": {
+    "scheme": "Basic",
+    "protected_prefixes": ["/api/"],
+    "protected_pages": true
+  },
+  "serialization": {
+    "property_naming": "snake_case",
+    "timestamps": "UTC ISO-8601",
+    "content_type": "application/json"
+  }
+}

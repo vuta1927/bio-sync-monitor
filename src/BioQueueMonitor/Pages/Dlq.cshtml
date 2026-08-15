@@ -1,0 +1,52 @@
+@page
+@model BioQueueMonitor.Web.Pages.DlqModel
+<div class="topbar">
+  <div><h1>DLQ Events</h1><div class="sub">Nhật ký message vào Dead Letter Queue — 14 ngày qua</div></div>
+</div>
+<div class="content">
+  <div class="card">
+    <div class="card-head"><h3>Số message vào DLQ theo ngày</h3></div>
+    <table>
+      <thead><tr><th>Ngày</th><th class="num">Số event</th><th class="num">Tổng delta</th></tr></thead>
+      <tbody>
+      @if (Model.DailyCounts.Count == 0)
+      {
+        <tr><td colspan="3" style="text-align:center;color:var(--text-3);padding:20px">Chưa có dữ liệu</td></tr>
+      }
+      else
+      {
+        @foreach (var d in Model.DailyCounts)
+        {
+          <tr><td>@Model.FormatTs(d.Day)</td><td class="num">@d.Events</td><td class="num">@d.TotalDelta</td></tr>
+        }
+      }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Nhật ký sự kiện</h3><span class="hint">@Model.Events.Count events gần nhất</span></div>
+    <table>
+      <thead><tr><th>Thời điểm</th><th>DLQ</th><th class="num">Msg mới (+)</th><th class="num">Tổng sau event</th><th>Phương thức</th></tr></thead>
+      <tbody>
+      @if (Model.Events.Count == 0)
+      {
+        <tr><td colspan="5" style="text-align:center;color:var(--text-3);padding:24px">Chưa có event DLQ nào</td></tr>
+      }
+      else
+      {
+        @foreach (var e in Model.Events)
+        {
+          <tr>
+            <td>@Model.FormatTs(e.Ts)</td>
+            <td><div class="qname">@e.Queue</div><div class="vhost">@e.Vhost</div></td>
+            <td class="num" style="color:var(--crit);font-weight:700">+@e.Delta</td>
+            <td class="num">@e.TotalMessages</td>
+            <td><span class="pill muted">@e.DetectMethod</span></td>
+          </tr>
+        }
+      }
+      </tbody>
+    </table>
+  </div>
+</div>

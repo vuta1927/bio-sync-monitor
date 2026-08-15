@@ -1,0 +1,19 @@
+@page
+@model BioQueueMonitor.Web.Pages.QueuesModel
+<div class="topbar">
+  <div><h1>Queues</h1><div class="sub">@Model.Queues.Count queue</div></div>
+</div>
+<div class="content">
+  <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center">
+    <input class="input" id="queue-filter" placeholder="🔍 Tìm queue…" oninput="filterQueueTable(this.value)" style="min-width:220px">
+  </div>
+  <div class="card">
+    <div id="queue-table-container">
+      <partial name="_QueueTable" model="Model.Queues" />
+    </div>
+  </div>
+</div>
+@section Scripts {
+<script src="/app.js"></script>
+<script>startAutoRefresh('/api/queues'); enableSort('queue-table');</script>
+}

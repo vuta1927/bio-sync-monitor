@@ -1,0 +1,90 @@
+@page
+@model BioQueueMonitor.Web.Pages.ReportsModel
+<div class="topbar">
+  <div><h1>Báo cáo</h1><div class="sub">Tổng hợp 30 ngày / 12 tuần gần nhất</div></div>
+</div>
+<div class="content">
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:16px">
+    <div class="card">
+      <div class="card-head"><h3>Theo ngày</h3><span class="hint">30 ngày</span></div>
+      <table>
+        <thead><tr><th>Ngày</th><th class="num">DLQ events</th><th class="num">Alert</th></tr></thead>
+        <tbody>
+        @if (Model.Daily.Count == 0)
+        {
+          <tr><td colspan="3" style="text-align:center;color:var(--text-3);padding:20px">Chưa có dữ liệu</td></tr>
+        }
+        else
+        {
+          @foreach (var d in Model.Daily)
+          {
+            <tr><td>@BioQueueMonitor.Web.Pages.ReportsModel.FormatPeriod(d.Period)</td><td class="num">@d.DlqEvents</td><td class="num">@d.Alerts</td></tr>
+          }
+        }
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Theo tuần</h3><span class="hint">12 tuần</span></div>
+      <table>
+        <thead><tr><th>Tuần</th><th class="num">DLQ events</th><th class="num">Alert</th></tr></thead>
+        <tbody>
+        @if (Model.Weekly.Count == 0)
+        {
+          <tr><td colspan="3" style="text-align:center;color:var(--text-3);padding:20px">Chưa có dữ liệu</td></tr>
+        }
+        else
+        {
+          @foreach (var w in Model.Weekly)
+          {
+            <tr><td>@BioQueueMonitor.Web.Pages.ReportsModel.FormatPeriod(w.Period)</td><td class="num">@w.DlqEvents</td><td class="num">@w.Alerts</td></tr>
+          }
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="card-head"><h3>Top queue có vấn đề</h3><span class="hint">30 ngày</span></div>
+      <table>
+        <thead><tr><th>Queue</th><th class="num">DLQ events</th><th class="num">Sự cố</th><th class="num">Phút firing</th></tr></thead>
+        <tbody>
+        @if (Model.TopQueues.Count == 0)
+        {
+          <tr><td colspan="4" style="text-align:center;color:var(--text-3);padding:20px">Chưa có dữ liệu</td></tr>
+        }
+        else
+        {
+          @foreach (var q in Model.TopQueues)
+          {
+            <tr><td><div class="qname">@q.Queue</div><div class="vhost">@q.Vhost</div></td>
+            <td class="num">@q.DlqEvents</td><td class="num">@q.Incidents</td>
+            <td class="num">@Math.Round(q.FiringSeconds / 60m, 1)</td></tr>
+          }
+        }
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Thời gian firing theo rule</h3><span class="hint">30 ngày</span></div>
+      <table>
+        <thead><tr><th>Rule</th><th class="num">Sự cố</th><th class="num">Phút firing</th></tr></thead>
+        <tbody>
+        @if (Model.FiringMinutes.Count == 0)
+        {
+          <tr><td colspan="3" style="text-align:center;color:var(--text-3);padding:20px">Chưa có dữ liệu</td></tr>
+        }
+        else
+        {
+          @foreach (var r in Model.FiringMinutes)
+          {
+            <tr><td>@r.Rule</td><td class="num">@r.Incidents</td><td class="num">@Math.Round(r.FiringMinutes, 1)</td></tr>
+          }
+        }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

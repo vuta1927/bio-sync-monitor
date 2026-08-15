@@ -1,0 +1,12 @@
+{
+  "routes": ["/", "/queues", "/dlq", "/alerts", "/reports", "/config"],
+  "assets": ["app.css", "app.js", "config.js"],
+  "selectors": [
+    "#poll-now-btn", "#queue-filter", "#queue-table-container", "#queue-table",
+    "#config-root", "#preview-strip", "#preview-text", "#test-connection-btn",
+    "#test-connection-result", "#test-telegram-btn", "#test-telegram-result",
+    "#test-smtp-btn", "#test-smtp-result", "#override-table", "#add-override-btn",
+    "#save-bar", "#save-btn", "#discard-btn"
+  ],
+  "source": "app/web/templates and approved dashboard mockup"
+}

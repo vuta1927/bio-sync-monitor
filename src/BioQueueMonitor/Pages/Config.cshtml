@@ -1,0 +1,26 @@
+@page
+@model BioQueueMonitor.Web.Pages.ConfigModel
+<div class="topbar">
+  <div><h1>Cấu hình</h1><div class="sub">Thay đổi có hiệu lực từ chu kỳ poll kế tiếp, không cần restart</div></div>
+  <div class="right">Sửa lần cuối: @Model.FormatUpdatedAt() bởi @Model.UpdatedBy</div>
+</div>
+<div class="content" id="config-root"
+     data-version="@Model.Version"
+     data-cfg="@Model.CfgJson">
+
+  <partial name="_ConfigSectionConnection" model="Model" />
+  <partial name="_ConfigSectionQueueDlq" model="Model" />
+  <partial name="_ConfigSectionRules" model="Model" />
+  <partial name="_ConfigSectionChannels" model="Model" />
+
+  <div class="save-bar hidden" id="save-bar">
+    <span class="unsaved" id="unsaved-count"></span>
+    <button class="btn" id="discard-btn">Hủy thay đổi</button>
+    <button class="btn primary" id="save-btn">💾 Lưu cấu hình</button>
+  </div>
+  <div id="save-error" class="error-text"></div>
+</div>
+
+@section Scripts {
+<script src="/config.js"></script>
+}

@@ -1,0 +1,33 @@
+@{
+    var nav = (BioQueueMonitor.Web.Pages.DashboardPageModel)ViewData.Model!;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>@nav.Title</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><b>bio-queue-monitor</b><small>RabbitMQ Cloud</small></div>
+  <nav class="nav">
+    <a href="/" class="@(nav.Active == "overview" ? "active" : "")">🏠 Tổng quan</a>
+    <a href="/queues" class="@(nav.Active == "queues" ? "active" : "")">📬 Queues</a>
+    <a href="/dlq" class="@(nav.Active == "dlq" ? "active" : "")">☠️ DLQ Events</a>
+    <a href="/alerts" class="@(nav.Active == "alerts" ? "active" : "")">🔔 Cảnh báo</a>
+    <a href="/reports" class="@(nav.Active == "reports" ? "active" : "")">📊 Báo cáo</a>
+    <a href="/config" class="@(nav.Active == "config" ? "active" : "")">⚙️ Cấu hình</a>
+  </nav>
+  <div class="conn-status">
+    <div><span class="dot @(nav.LastPollOk == true ? "ok" : "crit")"></span>@nav.MgmtUrl</div>
+    <div style="margin-top:4px">Poll cuối: @nav.FormattedLastPollAt · chu kỳ @(nav.PollIntervalSeconds)s</div>
+  </div>
+</aside>
+<div class="main">
+@RenderBody()
+</div>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

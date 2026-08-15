@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>bio-queue-monitor</title></head>
+<body>
+  <nav class="sidebar nav">
+    <a href="/">Overview</a><a href="/queues">Queues</a><a href="/dlq">DLQ</a>
+    <a href="/alerts">Alerts</a><a href="/reports">Reports</a><a href="/config">Config</a>
+  </nav>
+  <main class="main content">
+    <button id="poll-now-btn"></button><input id="queue-filter">
+    <section id="queue-table-container"><table id="queue-table"></table></section>
+    <section id="config-root" data-version="1" data-cfg="{}">
+      <div id="preview-strip"><span id="preview-text"></span></div>
+      <button id="test-connection-btn"></button><output id="test-connection-result"></output>
+      <button id="test-telegram-btn"></button><output id="test-telegram-result"></output>
+      <button id="test-smtp-btn"></button><output id="test-smtp-result"></output>
+      <table id="override-table"></table><button id="add-override-btn"></button>
+      <div id="save-bar"><button id="save-btn"></button><button id="discard-btn"></button></div>
+    </section>
+  </main>
+</body>
+</html>

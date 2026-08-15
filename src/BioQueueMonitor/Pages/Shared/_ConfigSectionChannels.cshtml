@@ -1,0 +1,70 @@
+@model BioQueueMonitor.Web.Pages.ConfigModel
+<div class="card">
+  <div class="card-head"><h3>📤 Kênh cảnh báo &amp; chống spam</h3></div>
+  <div class="card-body">
+    <div class="form-grid">
+      <div class="flabel">Batch window</div>
+      <div class="fctl">
+        <input class="input cfg-field" data-field="alert_batch_window_seconds" data-type="int" style="width:70px" value="@Model.Cfg.AlertBatchWindowSeconds">
+        <span class="unit">giây</span>
+      </div>
+      <div class="flabel">Nhắc lại khi chưa xử lý</div>
+      <div class="fctl">
+        <input class="input cfg-field" data-field="alert_repeat_interval_minutes" data-type="int" style="width:70px" value="@Model.Cfg.AlertRepeatIntervalMinutes">
+        <span class="unit">phút / lần</span>
+      </div>
+      <div class="flabel">Gửi tin khi resolved</div>
+      <div class="fctl">
+        <span class="toggle cfg-toggle @(Model.Cfg.AlertSendResolved ? "on" : "")" data-field="alert_send_resolved"></span>
+        <span class="unit">Bật — báo lại khi sự cố tự hết</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
+      <div style="border:1px solid var(--border);border-radius:var(--radius);padding:14px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span>✈️</span><b style="font-size:12.5px">Telegram</b>
+          <span class="toggle cfg-toggle @(Model.Cfg.TelegramEnabled ? "on" : "")" data-field="telegram_enabled" style="margin-left:auto"></span>
+        </div>
+        <div class="form-grid" style="grid-template-columns:100px 1fr;gap:8px 12px">
+          <div class="flabel" style="font-size:11.5px">Bot token</div>
+          <div class="fctl">
+            <span class="masked">@Model.SecretHint("telegram_bot_token")</span>
+            <span class="pill muted"><span class="d"></span>env var</span>
+          </div>
+          <div class="flabel" style="font-size:11.5px">Chat ID</div>
+          <div class="fctl"><input class="input cfg-field" data-field="telegram_chat_id" data-type="str" style="min-width:180px" value="@Model.Cfg.TelegramChatId"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <button class="btn" id="test-telegram-btn" type="button">Gửi tin thử</button>
+          <span id="test-telegram-result" style="font-size:11px;color:var(--text-3)"></span>
+        </div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:var(--radius);padding:14px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <span>✉️</span><b style="font-size:12.5px">Email (SMTP)</b>
+          <span class="toggle cfg-toggle @(Model.Cfg.SmtpEnabled ? "on" : "")" data-field="smtp_enabled" style="margin-left:auto"></span>
+        </div>
+        <div class="form-grid" style="grid-template-columns:100px 1fr;gap:8px 12px">
+          <div class="flabel" style="font-size:11.5px">SMTP host</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_host" data-type="str" style="min-width:180px" placeholder="smtp.company.vn" value="@Model.Cfg.SmtpHost"></div>
+          <div class="flabel" style="font-size:11.5px">Port</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_port" data-type="int" style="width:70px" value="@Model.Cfg.SmtpPort"></div>
+          <div class="flabel" style="font-size:11.5px">Mật khẩu</div>
+          <div class="fctl">
+            <span class="masked">@Model.SecretHint("smtp_password")</span>
+            <span class="pill muted"><span class="d"></span>env var</span>
+          </div>
+          <div class="flabel" style="font-size:11.5px">Gửi từ</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_from" data-type="str" style="min-width:180px" placeholder="alert@company.vn" value="@Model.Cfg.SmtpFrom"></div>
+          <div class="flabel" style="font-size:11.5px">Người nhận</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_recipients" data-type="list" style="min-width:180px" placeholder="a@company.vn, b@company.vn" value="@string.Join(", ", Model.Cfg.SmtpRecipients)"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <button class="btn" id="test-smtp-btn" type="button">Gửi tin thử</button>
+          <span id="test-smtp-result" style="font-size:11px;color:var(--text-3)"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

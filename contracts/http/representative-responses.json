@@ -1,0 +1,39 @@
+{
+  "healthz_200": {
+    "status": 200,
+    "body": {"status": "ok", "database": "ok"}
+  },
+  "unauthorized_401": {
+    "status": 401,
+    "headers": {"WWW-Authenticate": "Basic realm=\"bio-queue-monitor\""},
+    "body": {"detail": "Unauthorized"}
+  },
+  "poll_now_200": {
+    "status": 200,
+    "body": {"ok": true, "queue_count": 3, "error": null}
+  },
+  "poll_now_in_flight_409": {
+    "status": 409
+  },
+  "config_get_200": {
+    "status": 200,
+    "body_keys": ["data", "version", "source", "updated_at", "updated_by", "secrets_status"]
+  },
+  "config_stale_409": {
+    "status": 409
+  },
+  "config_invalid_422": {
+    "status": 422,
+    "error_item_keys": ["field", "message"]
+  },
+  "test_cooldown_429": {
+    "status": 429
+  },
+  "override_missing_404": {
+    "status": 404
+  },
+  "query_clamps": {
+    "list_limit": {"minimum": 1, "maximum": 500},
+    "report_days": {"maximum": 90}
+  }
+}
