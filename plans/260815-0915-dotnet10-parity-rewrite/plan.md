@@ -1,7 +1,7 @@
 ---
 title: ".NET 10 Parity Rewrite for Bio Queue Monitor"
 description: "Replace the completed Python service with a behaviorally compatible .NET 10 implementation while preserving database, API, dashboard, alert, and deployment contracts."
-status: in-progress
+status: complete (repo-local scope; production cutover is an operator action)
 priority: P1
 effort: 42h
 branch: codex/dotnet10-parity-rewrite
@@ -49,13 +49,13 @@ No blocker. [Python implementation plan](../260814-1051-rabbitmq-cloud-queue-mon
 | 4 | [Port alert lifecycle and delivery channels](./phase-04-alert-lifecycle-and-delivery.md) | Complete | 7h |
 | 5 | [Port API, authentication, and Razor dashboard](./phase-05-api-auth-and-razor-dashboard.md) | Complete | 7h |
 | 6 | [Prove behavioral parity with integration and E2E tests](./phase-06-parity-integration-and-e2e-gate.md) | Complete | 6h |
-| 7 | [Switch CI and deployment, remove Python, cut over](./phase-07-ci-deployment-cleanup-and-cutover.md) | Pending | 3h |
+| 7 | [Switch CI and deployment, remove Python, cut over](./phase-07-ci-deployment-cleanup-and-cutover.md) | Complete (repo-local scope; production cutover is an operator action) | 3h |
 
 ## Current Execution Progress
 
 **Updated:** 2026-08-15  
-**Plan status:** In progress — 6/7 phases complete; Phase 7 next (final phase).  
-**Checklist progress:** 31/36 phase todo items complete (86%); Phase 6 is 5/5 complete (100%).
+**Plan status:** All 7 phases complete within repo-local scope. Production cutover execution (backup, stop old, PR merge, 24h observation, release tag) is an explicit operator action — see phase 7's note.  
+**Checklist progress:** 35/36 phase todo items complete (97%); the one remaining item ("execute cutover/observation") requires production access this session does not have.
 
 ### Completed
 
@@ -82,11 +82,20 @@ No blocker. [Python implementation plan](../260814-1051-rabbitmq-cloud-queue-mon
 - Phase 6: new cross-layer E2E suite proves the real production wiring end to end (stuck queue, DLQ, scrape freeze with frozen-evaluation held, restart reconciliation, live config change, silent resolve, override, partial channel failure) against Testcontainers Postgres+RabbitMQ — no production bugs found, two test-infra bugs found and fixed.
 - Phase 6 full verification gate: build 0/0, format clean, unit 202/202, integration **100/100 run twice with zero flakiness** (~47s/run, well under the 3-minute CI target).
 - Phase 6: built and validated a standalone .NET Docker image (non-root, healthcheck against live DB, correct startup migration ordering, graceful shutdown) and ran a full DB-compatibility rehearsal (Python-created DB -> .NET start/read/write/restart, rollback read-only smoke) — all passed with empirical evidence.
+- Phase 7: CI switched to .NET gates (locked restore, format, warnings-as-errors build, unit/integration/E2E, Docker image build + Trivy scan); the Phase 6-validated Docker image promoted to the production `Dockerfile`; compose/`.env.example` confirmed already-compatible; docs (architecture, code standards, deployment guide, roadmap, changelog, README) rewritten from the as-built .NET codebase.
+- Phase 7: Python implementation fully removed (`app/`, Python tests/fixtures, `pyproject.toml`, local Python tooling artifacts) — C# test projects and all plan/report history retained. The two `ContractFixtureTests` that compared live against Python now validate their own artifacts' structural integrity instead.
+- Phase 7: clean-clone verification passed — a fresh `git clone` builds (0/0), passes all 202 unit tests, and builds the Docker image using only the .NET 10 SDK and Docker.
+- Phase 7: everything committed in 5 focused commits on `codex/dotnet10-parity-rewrite` rather than one large diff. See [phase-07 CI/Docker/docs report](./reports/260815-2006-phase-07-ci-docker-docs.md).
 - Current application and all test projects compile in Release with warnings as errors, 0 warnings and 0 errors.
 
 ### Next
 
-- Phase 7 (final): switch CI/deployment to the validated .NET Docker image, remove the Python implementation and dependencies, cut over.
+All 7 phases are complete within repo-local scope. What remains is exclusively production-operator work this session has no access to perform:
+1. Back up the real production database.
+2. Verify no active Python poller instance, then stop it.
+3. Push `codex/dotnet10-parity-rewrite`, open a .NET pull request, and close the superseded Python PR as superseded once the .NET PR is ready.
+4. Merge, deploy the new image, run migrations/readiness checks, trigger a manual poll, send a test channel message, and smoke-test the dashboard/config screens.
+5. Observe for 24h (no duplicate/missed alerts), then tag a release and sign off.
 
 ## Phase Dependencies
 

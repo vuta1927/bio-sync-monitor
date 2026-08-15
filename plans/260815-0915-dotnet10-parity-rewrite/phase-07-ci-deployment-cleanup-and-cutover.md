@@ -7,7 +7,7 @@
 ## Overview
 
 - **Priority:** P1
-- **Status:** Pending
+- **Status:** Complete (repo-local scope; production cutover execution is an operator action — see note at bottom)
 - **Effort:** 3h
 - Switch repository/deployable to .NET only after phase 6; preserve rollback evidence and history.
 
@@ -41,11 +41,24 @@ Cutover: backup -> verify no active poller -> stop old -> start .NET -> migratio
 
 ## Todo
 
-- [ ] Switch CI and Docker
-- [ ] Update operator/developer docs
-- [ ] Archive parity and remove Python runtime
-- [ ] Run clean-clone verification
-- [ ] Execute cutover/observation
+- [x] Switch CI and Docker
+- [x] Update operator/developer docs
+- [x] Archive parity and remove Python runtime
+- [x] Run clean-clone verification
+- [ ] Execute cutover/observation — operator action, not done in this session (see note below)
+
+## Progress Evidence
+
+- CI (`.github/workflows/ci.yml`) replaced with .NET gates: locked restore, `dotnet format --verify-no-changes`, warnings-as-errors Release build, unit + integration/E2E test jobs (same Postgres/RabbitMQ service-container ports the Python job used), and a Docker image build + Trivy vulnerability scan job.
+- The Phase 6-validated `Dockerfile.dotnet` was promoted to the production `Dockerfile` (multi-stage `sdk:10.0.203`→`aspnet:10.0`, non-root, real `/healthz`-based healthcheck); the old Python Dockerfile content and the now-redundant `Dockerfile.dotnet` are gone.
+- `docker-compose.yml`/`docker-compose.dev.yml`/`docker-compose.test.yml`/`.env.example` needed no functional changes — topology, ports, and env var names were already .NET-compatible (DEV-003); only a stale source-path comment was fixed.
+- Docs rewritten from the as-built .NET codebase: `docs/system-architecture.md`, `docs/code-standards.md`, `docs/deployment-guide.md`, `docs/development-roadmap.md`, `docs/project-changelog.md`, `README.md` — prior Python-era history preserved, not deleted.
+- Python fully removed: `app/`, all Python `tests/*.py`/fixtures, `pyproject.toml`, local `.venv`/`.pytest_cache`/`.ruff_cache`, and the now-dead Python entries in `.gitignore`/`.dockerignore`. The C# test projects and all plan/report history are retained. `ContractFixtureTests`' two Python-comparison tests were updated to validate structural integrity of their own artifacts instead of a live Python target that no longer exists.
+- Clean-clone verification: a fresh `git clone` of this branch into an empty directory builds (0 warnings/0 errors), passes all 202 unit tests, and builds the Docker image successfully — needing only the .NET 10 SDK and Docker, no Python toolchain.
+- Everything committed in 5 focused commits on `codex/dotnet10-parity-rewrite` (checkpoint of the full .NET implementation, then CI/Docker/docs, then the Python removal) rather than one large diff, so the cutover has a clean, reviewable history.
+- Reports: [CI/Docker/docs cutover](./reports/260815-2006-phase-07-ci-docker-docs.md).
+
+**Note on the remaining checklist item and phase-07's "Unresolved Questions":** this phase's own plan text is explicit that "production access, real channel credentials, cutover timing, and 24h signoff are operator actions." There is no live production deployment or PR reachable from this session, so the following are intentionally NOT executed and remain for a human operator: backing up the real production database, stopping any currently-running Python instance, opening/merging a GitHub pull request, running the actual 24-hour post-cutover observation window, and tagging a release. Everything that *can* be validated without production access — CI definition, Docker image, docs, Python removal, clean-clone build — is done and verified above.
 
 ## Success Criteria
 
