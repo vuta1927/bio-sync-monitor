@@ -1,10 +1,10 @@
 # Deployment Guide
 
-**Updated:** 2026-08-14 · Phase 6
+**Updated:** 2026-08-15 · .NET 10 parity rewrite (Phase 7 cutover)
 
 ## Prerequisites
 
-**Host:** Linux (Rocky/CentOS/Ubuntu/Debian) with Docker + Docker Compose.
+**Host:** Linux (Rocky/CentOS/Ubuntu/Debian) with Docker + Docker Compose. Fresh clones only need .NET 10 SDK (see `global.json` for the exact pinned version) + Docker — no Python toolchain required.
 
 **Postgres:** PostgreSQL 15+ (local container, external managed instance, or RDS/Azure Database). Connection string in `DATABASE_URL` env var (e.g., `postgresql://user:pass@host:5432/bioqueue`).
 
@@ -17,6 +17,28 @@
 - Postgres (`DATABASE_URL` host/port)
 
 **TLS:** Reverse proxy (nginx, caddy, or HAProxy) must terminate TLS on the dashboard. Service listens on `8080` internally; never expose directly on HTTP.
+
+## Build & run
+
+**Local dev (app on host, infra in Docker):**
+```bash
+docker compose -f docker-compose.dev.yml up -d   # Postgres 16 + RabbitMQ 3.13 (mgmt UI :15672)
+cp .env.example .env
+dotnet run --project src/BioQueueMonitor
+curl http://localhost:8080/healthz
+```
+
+**Run tests:**
+```bash
+dotnet test --project tests/BioQueueMonitor.UnitTests/BioQueueMonitor.UnitTests.csproj -c Release
+dotnet test --project tests/BioQueueMonitor.IntegrationTests/BioQueueMonitor.IntegrationTests.csproj -c Release
+```
+
+**Container image:**
+```bash
+docker build -t bio-queue-monitor:latest .   # multi-stage: sdk:10.0.203 -> aspnet:10.0, non-root
+docker compose up -d                          # full production stack (app + postgres)
+```
 
 ## RabbitMQ monitoring user setup
 
@@ -112,8 +134,9 @@ docker exec bio-queue-monitor-postgres-1 pg_dump -U bioqueue bioqueue | gzip > /
 On your local dev machine before deploying:
 
 ```bash
-# Verify config is loadable
-python -m pytest tests/ -k "test_settings" -v
+# Verify config validation and build are clean
+dotnet build BioQueueMonitor.slnx -c Release
+dotnet test --project tests/BioQueueMonitor.UnitTests/BioQueueMonitor.UnitTests.csproj -c Release --no-build
 
 # Test RabbitMQ connectivity
 curl -u monitoring:${RABBITMQ_PASSWORD} ${RABBITMQ_MGMT_URL}/api/queues
@@ -122,8 +145,8 @@ curl -u monitoring:${RABBITMQ_PASSWORD} ${RABBITMQ_MGMT_URL}/api/queues
 psql "${DATABASE_URL}" -c "SELECT version();"
 
 # Test SMTP (if enabled): use the Config screen's "Gửi tin thử" button after
-# first boot — it exercises the real SmtpChannel (host/port/starttls/auth) end
-# to end. There is no meaningful `python -m smtplib` CLI to shell out to here.
+# first boot — it exercises the real SmtpChannel (MailKit, host/port/starttls/
+# auth) end to end.
 ```
 
 ### 3. First deployment

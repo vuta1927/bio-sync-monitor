@@ -1,8 +1,22 @@
 # Development Roadmap
 
-**Updated:** 2026-08-14
+**Updated:** 2026-08-15
 
-## Completed phases (v0.1.0)
+## .NET 10 parity rewrite (2026-08-15)
+
+The Python/FastAPI implementation below (phases 1–6, v0.1.0) has been superseded by a
+behaviorally-compatible .NET 10/ASP.NET Core rewrite. Same database schema, HTTP/API
+contracts, dashboard behavior, rule/alert semantics, and operational topology — see the
+[.NET 10 parity rewrite plan](../plans/260815-0915-dotnet10-parity-rewrite/plan.md) for the
+7-phase rewrite (contract freeze → DB/config → poller/rules → alerts → API/dashboard →
+parity gate → CI/deployment cutover) and the
+[deviation ledger](../plans/260815-0915-dotnet10-parity-rewrite/deviation-ledger.md) for the
+4 deliberate behavior improvements made during the port. Parity manifest: 229/229 Python
+scenarios mapped (225 consolidated as passing .NET tests, 4 recorded as improvements),
+enforced permanently via `ContractFixtureTests`. The Python implementation's history below is
+retained for reference; it is no longer the deployed runtime.
+
+## Completed phases (v0.1.0, Python/FastAPI — superseded)
 
 | Phase | Title | Status | Effort | Summary |
 |-------|-------|--------|--------|---------|

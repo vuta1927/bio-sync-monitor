@@ -2,9 +2,50 @@
 
 All notable changes to bio-queue-monitor are documented here. Format: [Keep a Changelog](https://keepachangelog.com/).
 
-## [v0.1.0] — Unreleased (pending manual pre-prod validation)
+## [Unreleased] — .NET 10 parity rewrite
 
-**Status:** complete, awaiting ops team 24-hour observation and production cutover approval (see `docs/deployment-guide.md` section 4–6).
+**Status:** phases 1–6 complete (contracts, DB/config, poller/rules, alerts, API/dashboard,
+parity gate); phase 7 (CI, Docker, docs cutover) in progress.
+
+### Changed
+
+- **Runtime rewritten from Python/FastAPI to .NET 10/ASP.NET Core**, preserving PostgreSQL
+  schema (existing migrations apply unchanged), HTTP/JSON API contracts, dashboard routes and
+  JS/CSS assets (byte-identical), runtime config semantics, rule/alert behavior, and the
+  single-instance/advisory-lock operational model. See
+  `plans/260815-0915-dotnet10-parity-rewrite/plan.md`.
+- Dapper + Npgsql replace asyncpg; Razor Pages + Minimal API replace FastAPI + Jinja2;
+  `BackgroundService` workers replace asyncio lifespan tasks; MailKit replaces aiosmtplib for
+  SMTP.
+- CI switched from ruff/pytest to `dotnet format`/locked `dotnet restore`/warnings-as-errors
+  Release build/`dotnet test`, plus a Docker image build-and-scan job.
+- Root `Dockerfile` now builds the .NET image (multi-stage `sdk:10.0.203` → `aspnet:10.0`,
+  non-root, healthcheck against `/healthz`); `docker-compose.yml` topology, ports, env var
+  names, and log rotation are unchanged.
+
+### Deviations from the Python original (see deviation ledger for full detail)
+
+- DEV-004: manual poll-now reloads config at cycle start and requires the same advisory lock.
+- DEV-005: successful poll persistence commits snapshots, queue state, and the poll-run record
+  as one transaction (improves cancellation safety over the Python original).
+- DEV-006: SMTP/Telegram channels rebuild from live runtime config on every flush, so
+  Config-screen edits take effect without restart.
+- DEV-002 (resolved during the rewrite): `/healthz` now performs a real DB connectivity check
+  (the Python original's `/healthz` had a placeholder gap here, closed during phase 5 review).
+
+### Docs
+
+- README, system architecture, code standards, and this changelog/roadmap updated to describe
+  the .NET stack. Deployment guide updated with .NET build/run/test commands; operational
+  guidance (backup, rollback, TLS, RabbitMQ user setup) is unchanged.
+
+---
+
+## [v0.1.0] — Python/FastAPI implementation (superseded, retained for history)
+
+**Status:** complete as a Python implementation; superseded by the .NET 10 rewrite above before
+reaching production cutover (it never proceeded past the 24-hour observation step described
+below as the deployed runtime).
 
 ### Added
 

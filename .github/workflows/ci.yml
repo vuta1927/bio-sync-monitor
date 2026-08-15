@@ -10,48 +10,100 @@ on:
       - main
       - dev
 
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
 jobs:
-  lint:
-    name: Lint (ruff)
+  format:
+    name: Format Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          python-version: "3.12"
-          cache: pip
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
 
-      - name: Install dependencies
-        run: pip install ruff
+      - name: Restore (locked)
+        run: dotnet restore BioQueueMonitor.slnx --locked-mode
 
-      - name: Run ruff
-        run: ruff check .
+      - name: Verify formatting
+        run: dotnet format BioQueueMonitor.slnx --verify-no-changes --no-restore
+
+  build:
+    name: Build (Release, warnings-as-errors)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+
+      - name: Restore (locked)
+        run: dotnet restore BioQueueMonitor.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build BioQueueMonitor.slnx -c Release --no-restore
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-build
+          path: |
+            src/BioQueueMonitor/bin/Release/net10.0
+            tests/BioQueueMonitor.UnitTests/bin/Release/net10.0
+            tests/BioQueueMonitor.IntegrationTests/bin/Release/net10.0
+          retention-days: 1
 
   unit:
     name: Unit Tests
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          python-version: "3.12"
-          cache: pip
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
 
-      - name: Install dependencies
-        run: pip install -e ".[dev]"
+      - name: Restore (locked)
+        run: dotnet restore BioQueueMonitor.slnx --locked-mode
 
-      - name: Run unit tests (exclude integration/e2e)
-        run: pytest -m "not integration and not e2e" -v
+      - name: Build
+        run: dotnet build BioQueueMonitor.slnx -c Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test --project tests/BioQueueMonitor.UnitTests/BioQueueMonitor.UnitTests.csproj -c Release --no-build
 
   integration:
     name: Integration & E2E Tests
+    needs: build
     runs-on: ubuntu-latest
+    # The BioQueueMonitor.IntegrationTests suite has two categories of Postgres/RabbitMQ
+    # dependency:
+    #   1. A handful of fixed-endpoint tests (e.g. against docker-compose.test.yml-style infra)
+    #      expect Postgres on 15432 and RabbitMQ on 5672/15672 — provided here as GitHub
+    #      Actions `services:` containers, same ports the prior Python job used.
+    #   2. The majority (DatabaseCompatibilityTests, RabbitMqLiveTests, E2E*Tests,
+    #      CompositionRootSmokeTests) use Testcontainers.PostgreSql / Testcontainers.RabbitMq
+    #      internally (see E2ETestFixture.cs) — they start their own ephemeral containers via
+    #      the Docker socket and need no CI-job-level env vars; ubuntu-latest runners have
+    #      Docker available by default so this works with zero extra setup.
     services:
       postgres:
         image: postgres:16-alpine
@@ -84,17 +136,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          python-version: "3.12"
-          cache: pip
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
 
-      - name: Install dependencies
-        run: pip install -e ".[dev]"
+      - name: Restore (locked)
+        run: dotnet restore BioQueueMonitor.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build BioQueueMonitor.slnx -c Release --no-restore
 
       - name: Run integration & E2E tests
-        run: pytest -m "integration or e2e" -v
+        run: dotnet test --project tests/BioQueueMonitor.IntegrationTests/BioQueueMonitor.IntegrationTests.csproj -c Release --no-build
         env:
           DATABASE_URL: postgresql://bioqueue:bioqueue-dev@127.0.0.1:15432/bioqueue
           RABBITMQ_MGMT_URL: http://localhost:15672
@@ -106,5 +162,24 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: integration-test-results
-          path: .pytest_cache/
+          path: tests/BioQueueMonitor.IntegrationTests/TestResults/
           if-no-files-found: ignore
+
+  image:
+    name: Docker Image Build
+    needs: [unit, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t bio-queue-monitor:ci -f Dockerfile .
+
+      - name: Scan image for critical/high vulnerabilities
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          image-ref: bio-queue-monitor:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true

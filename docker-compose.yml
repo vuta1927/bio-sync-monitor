@@ -1,9 +1,10 @@
 # Production stack. `docker-compose.dev.yml` is dev-infra-only (used while the
 # app runs on the host); this file runs the built app image itself.
 #
-# Single instance by design: PollService acquires a Postgres advisory lock
-# (see app/poller/poll_service.py) so a second instance would sit idle rather
-# than double-poll/double-alert. That lock is the REAL enforcement — `deploy.
+# Single instance by design: PollAdvisoryLock acquires a Postgres advisory lock
+# (see src/BioQueueMonitor/Polling/PollAdvisoryLock.cs) so a second instance
+# would sit idle rather than double-poll/double-alert. That lock is the REAL
+# enforcement — `deploy.
 # replicas` below is Swarm-only and has no effect under plain `docker compose
 # up`/`up -d` (this file targets plain Compose, not a Swarm stack); it is left
 # here purely as intent-documentation. Do not run a second `docker compose up`

@@ -8,9 +8,9 @@ Self-hosted monitor for RabbitMQ (Cloud ETC): watches queues + DLQs via the Mana
 
 ```
                         ┌──────────────────────────────────────────────┐
-                        │  bio-queue-monitor (FastAPI, single instance)│
-┌────────────────┐      │                                              │
-│ RabbitMQ cloud │◄─────┤  poller (configurable interval)              │
+                        │  bio-queue-monitor (.NET 10/ASP.NET Core,    │
+┌────────────────┐      │  single instance)                           │
+│ RabbitMQ cloud │◄─────┤  PollWorker (configurable interval)          │
 │ /api/queues    │      │     ├─► queue snapshots + state              │
 │ (mgmt API)     │      │     │                                        │
 └────────────────┘      │     ▼                                        │
@@ -21,15 +21,17 @@ Self-hosted monitor for RabbitMQ (Cloud ETC): watches queues + DLQs via the Mana
                         │  alert state machine + dispatcher            │
                         │     ├─► Telegram + SMTP (batch, dedup, repeat)
                         │     │                                        │
-                        │  dashboard (Jinja2, Config screen, reports)  │
+                        │  dashboard (Razor Pages, Config screen, reports) │
                         │     ▲                                        │
                         └────┼──────────────────────────────────────────┘
                              │
                         PostgreSQL (snapshots, events, alerts,
-                             runtime config, audit)
+                             runtime config, audit) via Npgsql + Dapper
 ```
 
 **Design:** single process, single instance per RabbitMQ cluster. Advisory lock prevents double-polling. Reverse proxy (nginx/caddy) terminates TLS; dashboard never exposed plain HTTP.
+
+**Stack:** .NET 10 / ASP.NET Core (Minimal API + Razor Pages), Dapper + Npgsql, MailKit for SMTP, `BackgroundService` workers for polling/dispatch/retention. Originally built in Python/FastAPI; rewritten for parity — see `docs/development-roadmap.md`.
 
 ## Quickstart (dev)
 
@@ -37,11 +39,9 @@ Self-hosted monitor for RabbitMQ (Cloud ETC): watches queues + DLQs via the Mana
 # 1. infra: Postgres 16 + RabbitMQ 3.13 (management UI at localhost:15672, guest/guest)
 docker compose -f docker-compose.dev.yml up -d
 
-# 2. app
-python -m venv .venv
-.venv/Scripts/pip install -e .[dev]        # Windows (Linux/macOS: .venv/bin/pip)
+# 2. app (requires .NET 10 SDK — see global.json for the exact pinned version)
 cp .env.example .env
-.venv/Scripts/uvicorn app.main:app --port 8080
+dotnet run --project src/BioQueueMonitor
 
 # 3. verify
 curl http://localhost:8080/healthz
@@ -111,11 +111,13 @@ curl http://localhost:8080/healthz
 ## Development
 
 ```bash
-.venv/Scripts/ruff check .
-.venv/Scripts/pytest
+dotnet format BioQueueMonitor.slnx --verify-no-changes
+dotnet build BioQueueMonitor.slnx -c Release
+dotnet test --project tests/BioQueueMonitor.UnitTests/BioQueueMonitor.UnitTests.csproj -c Release
+dotnet test --project tests/BioQueueMonitor.IntegrationTests/BioQueueMonitor.IntegrationTests.csproj -c Release
 ```
 
-Docs live in [docs/](docs/). Implementation plan: `plans/260814-1051-rabbitmq-cloud-queue-monitor/`.
+Docs live in [docs/](docs/). .NET 10 parity rewrite plan: `plans/260815-0915-dotnet10-parity-rewrite/`. Original Python implementation plan (superseded): `plans/260814-1051-rabbitmq-cloud-queue-monitor/`.
 
 ## Troubleshooting
 
@@ -145,4 +147,4 @@ Docs live in [docs/](docs/). Implementation plan: `plans/260814-1051-rabbitmq-cl
 
 ## Status
 
-Phases 1–6 complete: scaffolding, poller + storage, rule engine + DLQs, alert engine + Telegram, dashboard + Config screen, SMTP + Docker + docs. Service ready for production deployment.
+Rewritten from Python/FastAPI to .NET 10/ASP.NET Core for parity (schema, API, dashboard, alert semantics, and operational topology all preserved). Rewrite phases 1–6 complete (contracts, DB/config, poller/rules, alerts, API/dashboard, parity gate — 229/229 Python scenarios mapped); phase 7 (CI/Docker/docs cutover) in progress. Service ready for production deployment on the .NET runtime.
