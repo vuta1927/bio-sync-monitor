@@ -1,0 +1,1616 @@
+{
+  "schema_version": 1,
+  "generated_from_commit": "59454ed",
+  "source_test_count": 229,
+  "allowed_statuses": [
+    "pending",
+    "ported",
+    "consolidated",
+    "deviation"
+  ],
+  "tests": [
+    {
+      "id": "tests/test_alert_state_machine.py::test_pending_then_firing_at_exactly_for_duration",
+      "source": "tests/test_alert_state_machine.py:17::test_pending_then_firing_at_exactly_for_duration",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_pending_disappearing_produces_no_notification",
+      "source": "tests/test_alert_state_machine.py:40::test_pending_disappearing_produces_no_notification",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_firing_repeats_only_after_repeat_interval",
+      "source": "tests/test_alert_state_machine.py:55::test_firing_repeats_only_after_repeat_interval",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_resolved_after_grace_period",
+      "source": "tests/test_alert_state_machine.py:76::test_resolved_after_grace_period",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_frozen_skips_resolution_entirely",
+      "source": "tests/test_alert_state_machine.py:94::test_frozen_skips_resolution_entirely",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_event_alert_fires_immediately_accumulates_then_resolves_silently",
+      "source": "tests/test_alert_state_machine.py:110::test_event_alert_fires_immediately_accumulates_then_resolves_silently",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_restart_reload_does_not_duplicate_firing_notification",
+      "source": "tests/test_alert_state_machine.py:133::test_restart_reload_does_not_duplicate_firing_notification",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_out_of_scope_alert_resolves_silently",
+      "source": "tests/test_alert_state_machine.py:149::test_out_of_scope_alert_resolves_silently",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_per_queue_for_minutes_override_beats_global",
+      "source": "tests/test_alert_state_machine.py:165::test_per_queue_for_minutes_override_beats_global",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_alert_state_machine.py::test_scope_check_does_not_apply_to_pending_alerts",
+      "source": "tests/test_alert_state_machine.py:181::test_scope_check_does_not_apply_to_pending_alerts",
+      "target": "BioQueueMonitor.UnitTests.AlertStateMachineTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertStateMachineTests.cs"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_queues_shape",
+      "source": "tests/test_api_endpoints.py:15::test_queues_shape",
+      "target": "BioQueueMonitor.api_endpoints.test_queues_shape",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiReadEndpointsTests.cs:35 QueuesReturnsSnakeCaseShapeAndFlagsNoConsumerBacklog"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_queues_dlq_never_flagged_no_consumer_backlog",
+      "source": "tests/test_api_endpoints.py:22::test_queues_dlq_never_flagged_no_consumer_backlog",
+      "target": "BioQueueMonitor.api_endpoints.test_queues_dlq_never_flagged_no_consumer_backlog",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiReadEndpointsTests.cs:57 QueuesDlqNeverFlaggedNoConsumerBacklog"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_dlq_events_limit_clamped_to_500",
+      "source": "tests/test_api_endpoints.py:28::test_dlq_events_limit_clamped_to_500",
+      "target": "BioQueueMonitor.api_endpoints.test_dlq_events_limit_clamped_to_500",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiReadEndpointsTests.cs:76 DlqEventsLimitClampedTo500AndDaysClampedTo90"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_dlq_events_limit_floor_is_1",
+      "source": "tests/test_api_endpoints.py:42::test_dlq_events_limit_floor_is_1",
+      "target": "BioQueueMonitor.api_endpoints.test_dlq_events_limit_floor_is_1",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiReadEndpointsTests.cs:91 DlqEventsLimitFloorIsOne"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_reports_daily_weeks_days_clamped",
+      "source": "tests/test_api_endpoints.py:55::test_reports_daily_weeks_days_clamped",
+      "target": "BioQueueMonitor.api_endpoints.test_reports_daily_weeks_days_clamped",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiReadEndpointsTests.cs:161 ReportsWrapUnderExpectedKeyRegardlessOfOversizedRange (Theory, days/weeks clamp for all 4 report endpoints)"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_poll_now_returns_result",
+      "source": "tests/test_api_endpoints.py:68::test_poll_now_returns_result",
+      "target": "BioQueueMonitor.api_endpoints.test_poll_now_returns_result",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiPollNowEndpointTests.cs:20 PollNowReturnsResultShapeWhenRabbitMqIsUnreachable"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_poll_now_409_when_already_in_flight",
+      "source": "tests/test_api_endpoints.py:84::test_poll_now_409_when_already_in_flight",
+      "target": "BioQueueMonitor.api_endpoints.test_poll_now_409_when_already_in_flight",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiPollNowEndpointTests.cs:42 PollNowReturns409WhileAdvisoryLockIsHeldByAnotherHolder"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_poll_now_logs_actor",
+      "source": "tests/test_api_endpoints.py:95::test_poll_now_logs_actor",
+      "target": "BioQueueMonitor.api_endpoints.test_poll_now_logs_actor",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiPollNowEndpointTests.cs (PollNowLogsTriggeringActor)"
+    },
+    {
+      "id": "tests/test_api_endpoints.py::test_alerts_endpoint_filters_by_state",
+      "source": "tests/test_api_endpoints.py:113::test_alerts_endpoint_filters_by_state",
+      "target": "BioQueueMonitor.api_endpoints.test_alerts_endpoint_filters_by_state",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiReadEndpointsTests.cs:111 AlertsFiltersByStateAndReportsDurationSeconds"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_get_config_shape",
+      "source": "tests/test_config_endpoints.py:17::test_get_config_shape",
+      "target": "BioQueueMonitor.config_endpoints.test_get_config_shape",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:28 GetConfigReturnsSnakeCaseShapeAndSecretsStatus"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_put_config_bumps_version_and_sets_updated_by",
+      "source": "tests/test_config_endpoints.py:25::test_put_config_bumps_version_and_sets_updated_by",
+      "target": "BioQueueMonitor.config_endpoints.test_put_config_bumps_version_and_sets_updated_by",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:61 PutConfigBumpsVersionAndReportsActorAsUpdatedBy"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_put_config_stale_version_returns_409",
+      "source": "tests/test_config_endpoints.py:37::test_put_config_stale_version_returns_409",
+      "target": "BioQueueMonitor.config_endpoints.test_put_config_stale_version_returns_409",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:81 PutConfigStaleVersionReturns409AndLeavesRowUnchanged"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_put_config_invalid_value_returns_422_with_field_errors",
+      "source": "tests/test_config_endpoints.py:46::test_put_config_invalid_value_returns_422_with_field_errors",
+      "target": "BioQueueMonitor.config_endpoints.test_put_config_invalid_value_returns_422_with_field_errors",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:97 PutConfigInvalidValueReturns422WithFieldErrors"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_preview_matches_agrees_with_shared_queue_filter",
+      "source": "tests/test_config_endpoints.py:57::test_preview_matches_agrees_with_shared_queue_filter",
+      "target": "BioQueueMonitor.config_endpoints.test_preview_matches_agrees_with_shared_queue_filter",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigPreviewMatchesEndpointTests.cs:20 PreviewMatchesAgreesWithSharedQueueSelector"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_test_connection_ok",
+      "source": "tests/test_config_endpoints.py:87::test_test_connection_ok",
+      "target": "BioQueueMonitor.config_endpoints.test_test_connection_ok",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestConnectionSuccessTests.cs (TestConnectionAgainstLiveRabbitMqReturnsOkWithVersionInfo)"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_test_connection_failure_readable_not_stack_trace",
+      "source": "tests/test_config_endpoints.py:95::test_test_connection_failure_readable_not_stack_trace",
+      "target": "BioQueueMonitor.config_endpoints.test_test_connection_failure_readable_not_stack_trace",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestSendEndpointTests.cs:23 TestConnectionFailureIsReadableNotAStackTrace"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_test_connection_cooldown_429",
+      "source": "tests/test_config_endpoints.py:102::test_test_connection_cooldown_429",
+      "target": "BioQueueMonitor.config_endpoints.test_test_connection_cooldown_429",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestSendEndpointTests.cs:43 TestConnectionSecondCallWithinCooldownReturns429"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_override_crud_round_trip",
+      "source": "tests/test_config_endpoints.py:109::test_override_crud_round_trip",
+      "target": "BioQueueMonitor.config_endpoints.test_override_crud_round_trip",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigOverrideEndpointTests.cs:19 OverrideCrudRoundTrip"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_override_empty_pattern_rejected",
+      "source": "tests/test_config_endpoints.py:127::test_override_empty_pattern_rejected",
+      "target": "BioQueueMonitor.config_endpoints.test_override_empty_pattern_rejected",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigOverrideEndpointTests.cs:85 OverrideEmptyQueuePatternRejectedWith422"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_override_unknown_param_key_rejected",
+      "source": "tests/test_config_endpoints.py:135::test_override_unknown_param_key_rejected",
+      "target": "BioQueueMonitor.config_endpoints.test_override_unknown_param_key_rejected",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigOverrideEndpointTests.cs:113 OverrideUnknownParamKeyRejectedWith422"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_override_delete_missing_returns_404",
+      "source": "tests/test_config_endpoints.py:143::test_override_delete_missing_returns_404",
+      "target": "BioQueueMonitor.config_endpoints.test_override_delete_missing_returns_404",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigOverrideEndpointTests.cs:127 OverrideDeleteMissingReturns404"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_test_message_delivers_using_unsaved_target",
+      "source": "tests/test_config_endpoints.py:149::test_test_message_delivers_using_unsaved_target",
+      "target": "BioQueueMonitor.config_endpoints.test_test_message_delivers_using_unsaved_target",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestMessageTargetOverrideTests.cs (TestMessageDeliversUsingUnsavedTargetOverrideNotStoredConfig)"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_test_message_second_call_within_cooldown_returns_429",
+      "source": "tests/test_config_endpoints.py:162::test_test_message_second_call_within_cooldown_returns_429",
+      "target": "BioQueueMonitor.config_endpoints.test_test_message_second_call_within_cooldown_returns_429",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestSendEndpointTests.cs:101 TestMessageSecondCallWithinCooldownReturns429"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_test_message_unknown_channel_404",
+      "source": "tests/test_config_endpoints.py:170::test_test_message_unknown_channel_404",
+      "target": "BioQueueMonitor.config_endpoints.test_test_message_unknown_channel_404",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestSendEndpointTests.cs:70 TestMessageUnknownChannelReturns404"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_test_connection_logs_actor",
+      "source": "tests/test_config_endpoints.py:178::test_test_connection_logs_actor",
+      "target": "BioQueueMonitor.config_endpoints.test_test_connection_logs_actor",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestSendEndpointTests.cs (TestConnectionLogsTriggeringActor)"
+    },
+    {
+      "id": "tests/test_config_endpoints.py::test_delete_override_logs_actor",
+      "source": "tests/test_config_endpoints.py:186::test_delete_override_logs_actor",
+      "target": "BioQueueMonitor.config_endpoints.test_delete_override_logs_actor",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigOverrideEndpointTests.cs (DeleteOverrideLogsTriggeringActorAndOverrideId)"
+    },
+    {
+      "id": "tests/test_config_secret_leak.py::test_get_config_response_never_contains_secret_values",
+      "source": "tests/test_config_secret_leak.py:31::test_get_config_response_never_contains_secret_values",
+      "target": "BioQueueMonitor.config_secret_leak.test_get_config_response_never_contains_secret_values",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:142 GetConfigNeverContainsConfiguredSecretValuesAndOmitsDashboardPassword"
+    },
+    {
+      "id": "tests/test_config_secret_leak.py::test_config_page_html_never_contains_secret_values",
+      "source": "tests/test_config_secret_leak.py:38::test_config_page_html_never_contains_secret_values",
+      "target": "BioQueueMonitor.config_secret_leak.test_config_page_html_never_contains_secret_values",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/RazorPagesTests.cs:89 ConfigPageNeverContainsSecretValues"
+    },
+    {
+      "id": "tests/test_config_secret_leak.py::test_secrets_status_carries_only_booleans_and_hints",
+      "source": "tests/test_config_secret_leak.py:45::test_secrets_status_carries_only_booleans_and_hints",
+      "target": "BioQueueMonitor.config_secret_leak.test_secrets_status_carries_only_booleans_and_hints",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:142 GetConfigNeverContainsConfiguredSecretValuesAndOmitsDashboardPassword (asserts configured=true and hint non-empty for telegram_bot_token)"
+    },
+    {
+      "id": "tests/test_config_secret_leak.py::test_posting_secret_named_key_is_silently_dropped",
+      "source": "tests/test_config_secret_leak.py:54::test_posting_secret_named_key_is_silently_dropped",
+      "target": "BioQueueMonitor.config_secret_leak.test_posting_secret_named_key_is_silently_dropped",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:118 PostingSecretNamedKeyIsSilentlyDroppedAndNeverAppearsInResponse"
+    },
+    {
+      "id": "tests/test_config_secret_leak.py::test_env_secret_still_applies_after_drop",
+      "source": "tests/test_config_secret_leak.py:67::test_env_secret_still_applies_after_drop",
+      "target": "BioQueueMonitor.config_secret_leak.test_env_secret_still_applies_after_drop",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs (EnvSourcedSecretStillAppliesAfterPutAttemptsToDropIt, telegram_bot_token case)"
+    },
+    {
+      "id": "tests/test_config_secret_leak.py::test_unconfigured_secret_shows_empty_hint",
+      "source": "tests/test_config_secret_leak.py:76::test_unconfigured_secret_shows_empty_hint",
+      "target": "BioQueueMonitor.config_secret_leak.test_unconfigured_secret_shows_empty_hint",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SecretsStatusBuilderTests.cs (UnconfiguredSecretReportsNotConfiguredWithEmptyHint)"
+    },
+    {
+      "id": "tests/test_config_secret_leak.py::test_dashboard_password_never_appears_in_secrets_status",
+      "source": "tests/test_config_secret_leak.py:84::test_dashboard_password_never_appears_in_secrets_status",
+      "target": "BioQueueMonitor.config_secret_leak.test_dashboard_password_never_appears_in_secrets_status",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs:142 GetConfigNeverContainsConfiguredSecretValuesAndOmitsDashboardPassword"
+    },
+    {
+      "id": "tests/test_config_service.py::test_runtime_config_has_no_secret_fields",
+      "source": "tests/test_config_service.py:43::test_runtime_config_has_no_secret_fields",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_from_settings_maps_every_alert_anti_spam_field",
+      "source": "tests/test_config_service.py:49::test_from_settings_maps_every_alert_anti_spam_field",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_seed_and_reload_uses_db",
+      "source": "tests/test_config_service.py:64::test_seed_and_reload_uses_db",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_no_row_falls_back_to_env_defaults",
+      "source": "tests/test_config_service.py:73::test_no_row_falls_back_to_env_defaults",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_db_overlay_wins_over_env",
+      "source": "tests/test_config_service.py:80::test_db_overlay_wins_over_env",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_save_drops_secret_and_unknown_keys",
+      "source": "tests/test_config_service.py:90::test_save_drops_secret_and_unknown_keys",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_partial_save_preserves_unrelated_fields",
+      "source": "tests/test_config_service.py:104::test_partial_save_preserves_unrelated_fields",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_reload_merges_env_defaults_for_missing_keys",
+      "source": "tests/test_config_service.py:116::test_reload_merges_env_defaults_for_missing_keys",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_version_conflict_raises",
+      "source": "tests/test_config_service.py:128::test_version_conflict_raises",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_corrupt_row_falls_back_to_env_defaults",
+      "source": "tests/test_config_service.py:136::test_corrupt_row_falls_back_to_env_defaults",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_invalid_values_fall_back_to_env_defaults",
+      "source": "tests/test_config_service.py:145::test_invalid_values_fall_back_to_env_defaults",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_db_unreachable_keeps_last_cached",
+      "source": "tests/test_config_service.py:153::test_db_unreachable_keeps_last_cached",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config_service.py::test_save_rejects_invalid_overlay",
+      "source": "tests/test_config_service.py:162::test_save_rejects_invalid_overlay",
+      "target": "BioQueueMonitor.UnitTests.ConfigServiceTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ConfigServiceTests.cs; tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_defaults",
+      "source": "tests/test_config.py:22::test_defaults",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_csv_parsing",
+      "source": "tests/test_config.py:32::test_csv_parsing",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_empty_vhosts_means_all",
+      "source": "tests/test_config.py:43::test_empty_vhosts_means_all",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_mgmt_url_trailing_slash_stripped",
+      "source": "tests/test_config.py:47::test_mgmt_url_trailing_slash_stripped",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_mgmt_url_must_be_http",
+      "source": "tests/test_config.py:52::test_mgmt_url_must_be_http",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_poll_interval_floor",
+      "source": "tests/test_config.py:57::test_poll_interval_floor",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_poll_timeout_must_be_below_interval",
+      "source": "tests/test_config.py:62::test_poll_timeout_must_be_below_interval",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_missing_required_fails_fast",
+      "source": "tests/test_config.py:67::test_missing_required_fails_fast",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_get_settings_error_is_sanitized",
+      "source": "tests/test_config.py:74::test_get_settings_error_is_sanitized",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_secrets_not_in_repr",
+      "source": "tests/test_config.py:100::test_secrets_not_in_repr",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_telegram_enabled_requires_token_and_chat",
+      "source": "tests/test_config.py:107::test_telegram_enabled_requires_token_and_chat",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_smtp_enabled_requires_host_from_to",
+      "source": "tests/test_config.py:114::test_smtp_enabled_requires_host_from_to",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_config.py::test_dashboard_auth_requires_password",
+      "source": "tests/test_config.py:119::test_dashboard_auth_requires_password",
+      "target": "BioQueueMonitor.UnitTests.SettingsOptionsTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SettingsOptionsTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_five_notifications_inside_window_produce_one_send",
+      "source": "tests/test_dispatcher_batching.py:90::test_five_notifications_inside_window_produce_one_send",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_send_failure_leaves_last_notified_at_unchanged",
+      "source": "tests/test_dispatcher_batching.py:108::test_send_failure_leaves_last_notified_at_unchanged",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_transient_failure_recovers_within_retries",
+      "source": "tests/test_dispatcher_batching.py:122::test_transient_failure_recovers_within_retries",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_overflow_drops_oldest_with_counter",
+      "source": "tests/test_dispatcher_batching.py:136::test_overflow_drops_oldest_with_counter",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_batch_window_shortened_mid_buffer_flushes_sooner",
+      "source": "tests/test_dispatcher_batching.py:146::test_batch_window_shortened_mid_buffer_flushes_sooner",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_telegram_disabled_skips_send_without_crashing",
+      "source": "tests/test_dispatcher_batching.py:172::test_telegram_disabled_skips_send_without_crashing",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_send_resolved_false_drops_resolved_notifications",
+      "source": "tests/test_dispatcher_batching.py:188::test_send_resolved_false_drops_resolved_notifications",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_live_chat_id_used_not_stale_construction_value",
+      "source": "tests/test_dispatcher_batching.py:204::test_live_chat_id_used_not_stale_construction_value",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_one_channel_failing_does_not_block_the_other_delivering",
+      "source": "tests/test_dispatcher_batching.py:243::test_one_channel_failing_does_not_block_the_other_delivering",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dispatcher_batching.py::test_both_channels_failing_leaves_last_notified_at_unchanged",
+      "source": "tests/test_dispatcher_batching.py:267::test_both_channels_failing_leaves_last_notified_at_unchanged",
+      "target": "BioQueueMonitor.UnitTests.AlertDispatcherTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_first_sighting_never_emits",
+      "source": "tests/test_dlq_growth_rule.py:19::test_first_sighting_never_emits",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_publish_counter_increase_emits_event",
+      "source": "tests/test_dlq_growth_rule.py:27::test_publish_counter_increase_emits_event",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_publish_counter_reset_rebaselines_no_event",
+      "source": "tests/test_dlq_growth_rule.py:38::test_publish_counter_reset_rebaselines_no_event",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_publish_counter_equal_no_event",
+      "source": "tests/test_dlq_growth_rule.py:46::test_publish_counter_equal_no_event",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_missing_counter_falls_back_to_depth_delta",
+      "source": "tests/test_dlq_growth_rule.py:53::test_missing_counter_falls_back_to_depth_delta",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_depth_delta_not_positive_no_event",
+      "source": "tests/test_dlq_growth_rule.py:62::test_depth_delta_not_positive_no_event",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_min_delta_suppresses_event_entirely",
+      "source": "tests/test_dlq_growth_rule.py:69::test_min_delta_suppresses_event_entirely",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_non_dlq_sample_ignored",
+      "source": "tests/test_dlq_growth_rule.py:76::test_non_dlq_sample_ignored",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_override_disabled_suppresses",
+      "source": "tests/test_dlq_growth_rule.py:83::test_override_disabled_suppresses",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_dlq_growth_rule.py::test_multiple_messages_collapse_into_one_event_with_full_delta",
+      "source": "tests/test_dlq_growth_rule.py:92::test_multiple_messages_collapse_into_one_event_with_full_delta",
+      "target": "BioQueueMonitor.UnitTests.DlqGrowthRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/DlqGrowthRuleTests.cs"
+    },
+    {
+      "id": "tests/test_health_endpoint.py::test_healthz_ok_without_lifespan",
+      "source": "tests/test_health_endpoint.py:20::test_healthz_ok_without_lifespan",
+      "target": "BioQueueMonitor.health_endpoint.test_healthz_ok_without_lifespan",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/HealthzEndpointTests.cs HealthzReportsOkAndDatabaseOkAgainstLiveDatabase / HealthzReportsDegradedWhenDatabaseIsUnreachable (added during this review to close DEV-002; C#'s DI wiring has no pre-lifespan window to reproduce the exact 'db_ok key absent' scenario, but the core contract - /healthz always 200 with JSON status, DB check reflected in the body - is verified)"
+    },
+    {
+      "id": "tests/test_health_endpoint.py::test_startup_config_dump_masks_all_secrets",
+      "source": "tests/test_health_endpoint.py:32::test_startup_config_dump_masks_all_secrets",
+      "target": "BioQueueMonitor.health_endpoint.test_startup_config_dump_masks_all_secrets",
+      "status": "deviation",
+      "evidence": "DEV-007: startup config-dump log redaction intentionally not ported (see deviation-ledger.md)"
+    },
+    {
+      "id": "tests/test_health_endpoint.py::test_redact_masks_secret_keys_and_secretstr",
+      "source": "tests/test_health_endpoint.py:45::test_redact_masks_secret_keys_and_secretstr",
+      "target": "BioQueueMonitor.health_endpoint.test_redact_masks_secret_keys_and_secretstr",
+      "status": "deviation",
+      "evidence": "DEV-007: startup config-dump log redaction intentionally not ported (see deviation-ledger.md)"
+    },
+    {
+      "id": "tests/test_health_endpoint.py::test_redact_scrubs_url_userinfo_regardless_of_key",
+      "source": "tests/test_health_endpoint.py:58::test_redact_scrubs_url_userinfo_regardless_of_key",
+      "target": "BioQueueMonitor.health_endpoint.test_redact_scrubs_url_userinfo_regardless_of_key",
+      "status": "deviation",
+      "evidence": "DEV-007: startup config-dump log redaction intentionally not ported (see deviation-ledger.md)"
+    },
+    {
+      "id": "tests/test_health_endpoint.py::test_redact_keeps_empty_secrets_visible_as_empty",
+      "source": "tests/test_health_endpoint.py:65::test_redact_keeps_empty_secrets_visible_as_empty",
+      "target": "BioQueueMonitor.health_endpoint.test_redact_keeps_empty_secrets_visible_as_empty",
+      "status": "deviation",
+      "evidence": "DEV-007: startup config-dump log redaction intentionally not ported (see deviation-ledger.md)"
+    },
+    {
+      "id": "tests/test_high_backlog_rule.py::test_disabled_via_none_params_produces_nothing",
+      "source": "tests/test_high_backlog_rule.py:18::test_disabled_via_none_params_produces_nothing",
+      "target": "BioQueueMonitor.UnitTests.HighBacklogRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/HighBacklogRuleTests.cs"
+    },
+    {
+      "id": "tests/test_high_backlog_rule.py::test_over_threshold_fires_even_with_consumers",
+      "source": "tests/test_high_backlog_rule.py:25::test_over_threshold_fires_even_with_consumers",
+      "target": "BioQueueMonitor.UnitTests.HighBacklogRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/HighBacklogRuleTests.cs"
+    },
+    {
+      "id": "tests/test_high_backlog_rule.py::test_at_or_under_threshold_no_condition",
+      "source": "tests/test_high_backlog_rule.py:32::test_at_or_under_threshold_no_condition",
+      "target": "BioQueueMonitor.UnitTests.HighBacklogRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/HighBacklogRuleTests.cs"
+    },
+    {
+      "id": "tests/test_high_backlog_rule.py::test_dlq_sample_never_fires",
+      "source": "tests/test_high_backlog_rule.py:37::test_dlq_sample_never_fires",
+      "target": "BioQueueMonitor.UnitTests.HighBacklogRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/HighBacklogRuleTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_firing_batch_groups_by_rule_and_matches_header_shape",
+      "source": "tests/test_message_formatter.py:24::test_firing_batch_groups_by_rule_and_matches_header_shape",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_resolved_batch_uses_check_emoji_and_no_repeat_footer",
+      "source": "tests/test_message_formatter.py:42::test_resolved_batch_uses_check_emoji_and_no_repeat_footer",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_firing_and_resolved_render_as_separate_blocks",
+      "source": "tests/test_message_formatter.py:50::test_firing_and_resolved_render_as_separate_blocks",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_repeat_notification_marked_distinctly",
+      "source": "tests/test_message_formatter.py:60::test_repeat_notification_marked_distinctly",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_dlq_growth_line_shows_delta_and_total",
+      "source": "tests/test_message_formatter.py:66::test_dlq_growth_line_shows_delta_and_total",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_scrape_failed_line_shows_consecutive_and_error",
+      "source": "tests/test_message_formatter.py:75::test_scrape_failed_line_shows_consecutive_and_error",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_html_special_chars_escaped",
+      "source": "tests/test_message_formatter.py:85::test_html_special_chars_escaped",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_long_batch_splits_at_4096_chars",
+      "source": "tests/test_message_formatter.py:92::test_long_batch_splits_at_4096_chars",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_grouping_order_is_stable_across_calls",
+      "source": "tests/test_message_formatter.py:104::test_grouping_order_is_stable_across_calls",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_empty_notifications_renders_no_blocks",
+      "source": "tests/test_message_formatter.py:121::test_empty_notifications_renders_no_blocks",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_repeat_interval_under_an_hour_shown_in_minutes",
+      "source": "tests/test_message_formatter.py:125::test_repeat_interval_under_an_hour_shown_in_minutes",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_repeat_interval_hours_still_shown_cleanly",
+      "source": "tests/test_message_formatter.py:132::test_repeat_interval_hours_still_shown_cleanly",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_vhost_disambiguates_same_named_queue_across_vhosts",
+      "source": "tests/test_message_formatter.py:138::test_vhost_disambiguates_same_named_queue_across_vhosts",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_message_formatter.py::test_cluster_scoped_alert_has_no_stray_vhost_prefix",
+      "source": "tests/test_message_formatter.py:148::test_cluster_scoped_alert_has_no_stray_vhost_prefix",
+      "target": "BioQueueMonitor.UnitTests.MessageFormatterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/MessageFormatterTests.cs"
+    },
+    {
+      "id": "tests/test_mgmt_client.py::test_bare_list_response_and_columns_param",
+      "source": "tests/test_mgmt_client.py:18::test_bare_list_response_and_columns_param",
+      "target": "BioQueueMonitor.UnitTests.RabbitMqManagementClientTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RabbitMqManagementClientTests.cs"
+    },
+    {
+      "id": "tests/test_mgmt_client.py::test_default_vhost_is_percent_encoded",
+      "source": "tests/test_mgmt_client.py:32::test_default_vhost_is_percent_encoded",
+      "target": "BioQueueMonitor.UnitTests.RabbitMqManagementClientTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RabbitMqManagementClientTests.cs"
+    },
+    {
+      "id": "tests/test_mgmt_client.py::test_paginated_response_walks_all_pages",
+      "source": "tests/test_mgmt_client.py:44::test_paginated_response_walks_all_pages",
+      "target": "BioQueueMonitor.UnitTests.RabbitMqManagementClientTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RabbitMqManagementClientTests.cs"
+    },
+    {
+      "id": "tests/test_mgmt_client.py::test_null_page_count_treated_as_single_page",
+      "source": "tests/test_mgmt_client.py:59::test_null_page_count_treated_as_single_page",
+      "target": "BioQueueMonitor.UnitTests.RabbitMqManagementClientTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RabbitMqManagementClientTests.cs"
+    },
+    {
+      "id": "tests/test_mgmt_client.py::test_401_maps_to_credentials_hint",
+      "source": "tests/test_mgmt_client.py:67::test_401_maps_to_credentials_hint",
+      "target": "BioQueueMonitor.UnitTests.RabbitMqManagementClientTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RabbitMqManagementClientTests.cs"
+    },
+    {
+      "id": "tests/test_mgmt_client.py::test_5xx_raises_with_status_and_short_body",
+      "source": "tests/test_mgmt_client.py:73::test_5xx_raises_with_status_and_short_body",
+      "target": "BioQueueMonitor.UnitTests.RabbitMqManagementClientTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RabbitMqManagementClientTests.cs"
+    },
+    {
+      "id": "tests/test_mgmt_client.py::test_network_error_wrapped",
+      "source": "tests/test_mgmt_client.py:80::test_network_error_wrapped",
+      "target": "BioQueueMonitor.UnitTests.RabbitMqManagementClientTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RabbitMqManagementClientTests.cs"
+    },
+    {
+      "id": "tests/test_no_consumer_rule.py::test_zero_consumers_zero_ready_no_condition",
+      "source": "tests/test_no_consumer_rule.py:18::test_zero_consumers_zero_ready_no_condition",
+      "target": "BioQueueMonitor.UnitTests.NoConsumerRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/NoConsumerRuleTests.cs"
+    },
+    {
+      "id": "tests/test_no_consumer_rule.py::test_zero_consumers_with_backlog_fires",
+      "source": "tests/test_no_consumer_rule.py:23::test_zero_consumers_with_backlog_fires",
+      "target": "BioQueueMonitor.UnitTests.NoConsumerRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/NoConsumerRuleTests.cs"
+    },
+    {
+      "id": "tests/test_no_consumer_rule.py::test_has_consumer_never_fires_regardless_of_backlog",
+      "source": "tests/test_no_consumer_rule.py:30::test_has_consumer_never_fires_regardless_of_backlog",
+      "target": "BioQueueMonitor.UnitTests.NoConsumerRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/NoConsumerRuleTests.cs"
+    },
+    {
+      "id": "tests/test_no_consumer_rule.py::test_dlq_sample_never_fires",
+      "source": "tests/test_no_consumer_rule.py:36::test_dlq_sample_never_fires",
+      "target": "BioQueueMonitor.UnitTests.NoConsumerRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/NoConsumerRuleTests.cs"
+    },
+    {
+      "id": "tests/test_no_consumer_rule.py::test_override_disabled_suppresses_condition",
+      "source": "tests/test_no_consumer_rule.py:43::test_override_disabled_suppresses_condition",
+      "target": "BioQueueMonitor.UnitTests.NoConsumerRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/NoConsumerRuleTests.cs"
+    },
+    {
+      "id": "tests/test_no_consumer_rule.py::test_min_ready_threshold_respected",
+      "source": "tests/test_no_consumer_rule.py:50::test_min_ready_threshold_respected",
+      "target": "BioQueueMonitor.UnitTests.NoConsumerRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/NoConsumerRuleTests.cs"
+    },
+    {
+      "id": "tests/test_no_consumer_rule.py::test_dedup_key_shape",
+      "source": "tests/test_no_consumer_rule.py:56::test_dedup_key_shape",
+      "target": "BioQueueMonitor.UnitTests.NoConsumerRuleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/NoConsumerRuleTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_no_override_returns_global_thresholds",
+      "source": "tests/test_override_resolver.py:13::test_no_override_returns_global_thresholds",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_alerts_disabled_returns_none",
+      "source": "tests/test_override_resolver.py:20::test_alerts_disabled_returns_none",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_params_override_merges_onto_global",
+      "source": "tests/test_override_resolver.py:25::test_params_override_merges_onto_global",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_exact_beats_glob",
+      "source": "tests/test_override_resolver.py:37::test_exact_beats_glob",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_longer_glob_beats_shorter_glob",
+      "source": "tests/test_override_resolver.py:47::test_longer_glob_beats_shorter_glob",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_rule_specific_beats_all_rules",
+      "source": "tests/test_override_resolver.py:57::test_rule_specific_beats_all_rules",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_vhost_scoping",
+      "source": "tests/test_override_resolver.py:70::test_vhost_scoping",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_override_resolver.py::test_overlapping_patterns_deterministic_across_shuffled_order",
+      "source": "tests/test_override_resolver.py:77::test_overlapping_patterns_deterministic_across_shuffled_order",
+      "target": "BioQueueMonitor.UnitTests.OverrideResolverTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/OverrideResolverTests.cs"
+    },
+    {
+      "id": "tests/test_poll_service.py::test_poll_once_persists_filtered_samples",
+      "source": "tests/test_poll_service.py:78::test_poll_once_persists_filtered_samples",
+      "target": "BioQueueMonitor.UnitTests.PollCycleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/PollCycleTests.cs"
+    },
+    {
+      "id": "tests/test_poll_service.py::test_poll_failure_records_run_and_counts",
+      "source": "tests/test_poll_service.py:94::test_poll_failure_records_run_and_counts",
+      "target": "BioQueueMonitor.UnitTests.PollCycleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/PollCycleTests.cs"
+    },
+    {
+      "id": "tests/test_poll_service.py::test_success_resets_failure_counter",
+      "source": "tests/test_poll_service.py:106::test_success_resets_failure_counter",
+      "target": "BioQueueMonitor.UnitTests.PollCycleTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/PollCycleTests.cs"
+    },
+    {
+      "id": "tests/test_queue_filter.py::test_include_glob_and_exclude_wins",
+      "source": "tests/test_queue_filter.py:19::test_include_glob_and_exclude_wins",
+      "target": "BioQueueMonitor.UnitTests.QueueSelectorTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSelectorTests.cs"
+    },
+    {
+      "id": "tests/test_queue_filter.py::test_exclude_beats_include",
+      "source": "tests/test_queue_filter.py:26::test_exclude_beats_include",
+      "target": "BioQueueMonitor.UnitTests.QueueSelectorTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSelectorTests.cs"
+    },
+    {
+      "id": "tests/test_queue_filter.py::test_dlq_flagging",
+      "source": "tests/test_queue_filter.py:33::test_dlq_flagging",
+      "target": "BioQueueMonitor.UnitTests.QueueSelectorTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSelectorTests.cs"
+    },
+    {
+      "id": "tests/test_queue_filter.py::test_exact_mode_no_globbing",
+      "source": "tests/test_queue_filter.py:40::test_exact_mode_no_globbing",
+      "target": "BioQueueMonitor.UnitTests.QueueSelectorTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSelectorTests.cs"
+    },
+    {
+      "id": "tests/test_queue_filter.py::test_case_sensitive_matching",
+      "source": "tests/test_queue_filter.py:50::test_case_sensitive_matching",
+      "target": "BioQueueMonitor.UnitTests.QueueSelectorTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSelectorTests.cs"
+    },
+    {
+      "id": "tests/test_queue_sample_mapping.py::test_full_payload",
+      "source": "tests/test_queue_sample_mapping.py:6::test_full_payload",
+      "target": "BioQueueMonitor.queue_sample_mapping.test_full_payload",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSampleMapperTests.cs"
+    },
+    {
+      "id": "tests/test_queue_sample_mapping.py::test_missing_message_stats_entirely",
+      "source": "tests/test_queue_sample_mapping.py:24::test_missing_message_stats_entirely",
+      "target": "BioQueueMonitor.queue_sample_mapping.test_missing_message_stats_entirely",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSampleMapperTests.cs"
+    },
+    {
+      "id": "tests/test_queue_sample_mapping.py::test_partial_message_stats",
+      "source": "tests/test_queue_sample_mapping.py:32::test_partial_message_stats",
+      "target": "BioQueueMonitor.queue_sample_mapping.test_partial_message_stats",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSampleMapperTests.cs"
+    },
+    {
+      "id": "tests/test_queue_sample_mapping.py::test_missing_counts_default_to_zero",
+      "source": "tests/test_queue_sample_mapping.py:40::test_missing_counts_default_to_zero",
+      "target": "BioQueueMonitor.queue_sample_mapping.test_missing_counts_default_to_zero",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSampleMapperTests.cs"
+    },
+    {
+      "id": "tests/test_queue_sample_mapping.py::test_explicit_nulls_do_not_crash",
+      "source": "tests/test_queue_sample_mapping.py:45::test_explicit_nulls_do_not_crash",
+      "target": "BioQueueMonitor.queue_sample_mapping.test_explicit_nulls_do_not_crash",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/QueueSampleMapperTests.cs"
+    },
+    {
+      "id": "tests/test_rate_limiter.py::test_acquire_within_capacity_does_not_wait",
+      "source": "tests/test_rate_limiter.py:22::test_acquire_within_capacity_does_not_wait",
+      "target": "BioQueueMonitor.UnitTests.RateLimiterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RateLimiterTests.cs"
+    },
+    {
+      "id": "tests/test_rate_limiter.py::test_min_spacing_enforced_between_acquires",
+      "source": "tests/test_rate_limiter.py:29::test_min_spacing_enforced_between_acquires",
+      "target": "BioQueueMonitor.UnitTests.RateLimiterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RateLimiterTests.cs"
+    },
+    {
+      "id": "tests/test_rate_limiter.py::test_25_sends_in_a_minute_delays_at_least_one",
+      "source": "tests/test_rate_limiter.py:39::test_25_sends_in_a_minute_delays_at_least_one",
+      "target": "BioQueueMonitor.UnitTests.RateLimiterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RateLimiterTests.cs"
+    },
+    {
+      "id": "tests/test_rate_limiter.py::test_tokens_refill_over_time",
+      "source": "tests/test_rate_limiter.py:48::test_tokens_refill_over_time",
+      "target": "BioQueueMonitor.UnitTests.RateLimiterTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RateLimiterTests.cs"
+    },
+    {
+      "id": "tests/test_report_queries.py::test_dlq_event_at_2330_local_lands_on_that_local_day",
+      "source": "tests/test_report_queries.py:42::test_dlq_event_at_2330_local_lands_on_that_local_day",
+      "target": "BioQueueMonitor.report_queries.test_dlq_event_at_2330_local_lands_on_that_local_day",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ReportRepositoryTests.cs (DlqEventAtLocalMidnightPlusOneHourLandsOnItsLocalDayNotTheUtcDay)"
+    },
+    {
+      "id": "tests/test_report_queries.py::test_top_queues_orders_by_combined_activity",
+      "source": "tests/test_report_queries.py:68::test_top_queues_orders_by_combined_activity",
+      "target": "BioQueueMonitor.report_queries.test_top_queues_orders_by_combined_activity",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ReportRepositoryTests.cs (TopQueuesRanksByEventCountNotSummedDelta)"
+    },
+    {
+      "id": "tests/test_report_queries.py::test_alert_firing_minutes_computes_duration",
+      "source": "tests/test_report_queries.py:89::test_alert_firing_minutes_computes_duration",
+      "target": "BioQueueMonitor.report_queries.test_alert_firing_minutes_computes_duration",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ReportRepositoryTests.cs (AlertFiringMinutesComputesDurationFromStartedAtToResolvedAt)"
+    },
+    {
+      "id": "tests/test_report_queries.py::test_daily_summary_zero_when_no_data",
+      "source": "tests/test_report_queries.py:105::test_daily_summary_zero_when_no_data",
+      "target": "BioQueueMonitor.report_queries.test_daily_summary_zero_when_no_data",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ReportRepositoryTests.cs (DailySummaryReturnsEmptyListWithoutCrashWhenNoData)"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_failed_poll_is_frozen_with_no_queue_conditions",
+      "source": "tests/test_rule_engine.py:31::test_failed_poll_is_frozen_with_no_queue_conditions",
+      "target": "BioQueueMonitor.rule_engine.test_failed_poll_is_frozen_with_no_queue_conditions",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_scrape_fail_condition_fires_after_threshold_consecutive_failures",
+      "source": "tests/test_rule_engine.py:40::test_scrape_fail_condition_fires_after_threshold_consecutive_failures",
+      "target": "BioQueueMonitor.rule_engine.test_scrape_fail_condition_fires_after_threshold_consecutive_failures",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_globally_disabled_rule_is_skipped",
+      "source": "tests/test_rule_engine.py:51::test_globally_disabled_rule_is_skipped",
+      "target": "BioQueueMonitor.rule_engine.test_globally_disabled_rule_is_skipped",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_no_consumer_rule_fires_when_enabled",
+      "source": "tests/test_rule_engine.py:60::test_no_consumer_rule_fires_when_enabled",
+      "target": "BioQueueMonitor.rule_engine.test_no_consumer_rule_fires_when_enabled",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_high_backlog_disabled_by_default",
+      "source": "tests/test_rule_engine.py:69::test_high_backlog_disabled_by_default",
+      "target": "BioQueueMonitor.rule_engine.test_high_backlog_disabled_by_default",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_threshold_change_between_cycles_takes_effect_immediately",
+      "source": "tests/test_rule_engine.py:77::test_threshold_change_between_cycles_takes_effect_immediately",
+      "target": "BioQueueMonitor.rule_engine.test_threshold_change_between_cycles_takes_effect_immediately",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_dlq_growth_inserts_events_via_repo",
+      "source": "tests/test_rule_engine.py:92::test_dlq_growth_inserts_events_via_repo",
+      "target": "BioQueueMonitor.rule_engine.test_dlq_growth_inserts_events_via_repo",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_rule_engine.py::test_override_alerts_disabled_produces_zero_conditions_for_queue",
+      "source": "tests/test_rule_engine.py:103::test_override_alerts_disabled_produces_zero_conditions_for_queue",
+      "target": "BioQueueMonitor.rule_engine.test_override_alerts_disabled_produces_zero_conditions_for_queue",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs"
+    },
+    {
+      "id": "tests/test_scrape_failure_tracker.py::test_below_threshold_no_condition",
+      "source": "tests/test_scrape_failure_tracker.py:10::test_below_threshold_no_condition",
+      "target": "BioQueueMonitor.scrape_failure_tracker.test_below_threshold_no_condition",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ScrapeFailureTrackerTests.cs"
+    },
+    {
+      "id": "tests/test_scrape_failure_tracker.py::test_at_threshold_fires",
+      "source": "tests/test_scrape_failure_tracker.py:17::test_at_threshold_fires",
+      "target": "BioQueueMonitor.scrape_failure_tracker.test_at_threshold_fires",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ScrapeFailureTrackerTests.cs"
+    },
+    {
+      "id": "tests/test_scrape_failure_tracker.py::test_success_resets_counter",
+      "source": "tests/test_scrape_failure_tracker.py:26::test_success_resets_counter",
+      "target": "BioQueueMonitor.scrape_failure_tracker.test_success_resets_counter",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ScrapeFailureTrackerTests.cs"
+    },
+    {
+      "id": "tests/test_scrape_failure_tracker.py::test_seeded_counter_survives_restart",
+      "source": "tests/test_scrape_failure_tracker.py:34::test_seeded_counter_survives_restart",
+      "target": "BioQueueMonitor.scrape_failure_tracker.test_seeded_counter_survives_restart",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ScrapeFailureTrackerTests.cs"
+    },
+    {
+      "id": "tests/test_scrape_failure_tracker.py::test_last_error_truncated",
+      "source": "tests/test_scrape_failure_tracker.py:41::test_last_error_truncated",
+      "target": "BioQueueMonitor.scrape_failure_tracker.test_last_error_truncated",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/ScrapeFailureTrackerTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_send_uses_default_recipients_and_plain_html_parts",
+      "source": "tests/test_smtp_channel.py:35::test_send_uses_default_recipients_and_plain_html_parts",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_target_override_used_instead_of_default",
+      "source": "tests/test_smtp_channel.py:54::test_target_override_used_instead_of_default",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_target_override_supports_comma_separated_recipients",
+      "source": "tests/test_smtp_channel.py:63::test_target_override_supports_comma_separated_recipients",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_no_recipients_raises_without_calling_send_fn",
+      "source": "tests/test_smtp_channel.py:72::test_no_recipients_raises_without_calling_send_fn",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_smtp_exception_wrapped_as_channel_send_error",
+      "source": "tests/test_smtp_channel.py:80::test_smtp_exception_wrapped_as_channel_send_error",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_timeout_wrapped_as_channel_send_error",
+      "source": "tests/test_smtp_channel.py:89::test_timeout_wrapped_as_channel_send_error",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_html_body_escapes_special_characters",
+      "source": "tests/test_smtp_channel.py:96::test_html_body_escapes_special_characters",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_smtp_channel.py::test_username_and_password_passed_through_but_never_logged",
+      "source": "tests/test_smtp_channel.py:108::test_username_and_password_passed_through_but_never_logged",
+      "target": "BioQueueMonitor.UnitTests.SmtpChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/SmtpChannelTests.cs"
+    },
+    {
+      "id": "tests/test_telegram_channel.py::test_200_ok_uses_default_chat_id",
+      "source": "tests/test_telegram_channel.py:26::test_200_ok_uses_default_chat_id",
+      "target": "BioQueueMonitor.UnitTests.TelegramChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TelegramChannelTests.cs"
+    },
+    {
+      "id": "tests/test_telegram_channel.py::test_target_override_used_instead_of_default",
+      "source": "tests/test_telegram_channel.py:40::test_target_override_used_instead_of_default",
+      "target": "BioQueueMonitor.UnitTests.TelegramChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TelegramChannelTests.cs"
+    },
+    {
+      "id": "tests/test_telegram_channel.py::test_429_retries_once_honoring_retry_after",
+      "source": "tests/test_telegram_channel.py:53::test_429_retries_once_honoring_retry_after",
+      "target": "BioQueueMonitor.UnitTests.TelegramChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TelegramChannelTests.cs"
+    },
+    {
+      "id": "tests/test_telegram_channel.py::test_429_twice_raises_after_one_retry",
+      "source": "tests/test_telegram_channel.py:69::test_429_twice_raises_after_one_retry",
+      "target": "BioQueueMonitor.UnitTests.TelegramChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TelegramChannelTests.cs"
+    },
+    {
+      "id": "tests/test_telegram_channel.py::test_400_raises_immediately_without_retry",
+      "source": "tests/test_telegram_channel.py:79::test_400_raises_immediately_without_retry",
+      "target": "BioQueueMonitor.UnitTests.TelegramChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TelegramChannelTests.cs"
+    },
+    {
+      "id": "tests/test_telegram_channel.py::test_network_error_wrapped",
+      "source": "tests/test_telegram_channel.py:93::test_network_error_wrapped",
+      "target": "BioQueueMonitor.UnitTests.TelegramChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TelegramChannelTests.cs"
+    },
+    {
+      "id": "tests/test_telegram_channel.py::test_no_chat_id_raises_without_http_call",
+      "source": "tests/test_telegram_channel.py:102::test_no_chat_id_raises_without_http_call",
+      "target": "BioQueueMonitor.UnitTests.TelegramChannelTests",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TelegramChannelTests.cs"
+    },
+    {
+      "id": "tests/test_test_sender.py::test_successful_send_records_kind_test",
+      "source": "tests/test_test_sender.py:36::test_successful_send_records_kind_test",
+      "target": "BioQueueMonitor.test_sender.test_successful_send_records_kind_test",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TestSenderTests.cs"
+    },
+    {
+      "id": "tests/test_test_sender.py::test_empty_target_rejected_before_any_send",
+      "source": "tests/test_test_sender.py:49::test_empty_target_rejected_before_any_send",
+      "target": "BioQueueMonitor.test_sender.test_empty_target_rejected_before_any_send",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TestSenderTests.cs"
+    },
+    {
+      "id": "tests/test_test_sender.py::test_failure_recorded_as_failed",
+      "source": "tests/test_test_sender.py:60::test_failure_recorded_as_failed",
+      "target": "BioQueueMonitor.test_sender.test_failure_recorded_as_failed",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TestSenderTests.cs"
+    },
+    {
+      "id": "tests/test_test_sender.py::test_second_call_within_cooldown_raises",
+      "source": "tests/test_test_sender.py:71::test_second_call_within_cooldown_raises",
+      "target": "BioQueueMonitor.test_sender.test_second_call_within_cooldown_raises",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TestSenderTests.cs"
+    },
+    {
+      "id": "tests/test_test_sender.py::test_cooldown_clears_after_30_seconds",
+      "source": "tests/test_test_sender.py:83::test_cooldown_clears_after_30_seconds",
+      "target": "BioQueueMonitor.test_sender.test_cooldown_clears_after_30_seconds",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TestSenderTests.cs"
+    },
+    {
+      "id": "tests/test_test_sender.py::test_cooldown_is_per_channel",
+      "source": "tests/test_test_sender.py:95::test_cooldown_is_per_channel",
+      "target": "BioQueueMonitor.test_sender.test_cooldown_is_per_channel",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/TestSenderTests.cs"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_no_credentials_returns_401",
+      "source": "tests/test_web_auth.py:16::test_no_credentials_returns_401",
+      "target": "BioQueueMonitor.web_auth.test_no_credentials_returns_401",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiAuthenticationTests.cs (NoCredentialsReturnsUnauthorizedWithChallengeHeader)"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_correct_credentials_returns_200",
+      "source": "tests/test_web_auth.py:24::test_correct_credentials_returns_200",
+      "target": "BioQueueMonitor.web_auth.test_correct_credentials_returns_200",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiAuthenticationTests.cs (CorrectCredentialsReturnsOk)"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_wrong_password_returns_401_generic",
+      "source": "tests/test_web_auth.py:31::test_wrong_password_returns_401_generic",
+      "target": "BioQueueMonitor.web_auth.test_wrong_password_returns_401_generic",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiAuthenticationTests.cs (WrongPasswordReturnsGenericUnauthorized)"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_wrong_username_returns_401",
+      "source": "tests/test_web_auth.py:39::test_wrong_username_returns_401",
+      "target": "BioQueueMonitor.web_auth.test_wrong_username_returns_401",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiAuthenticationTests.cs (WrongUsernameReturnsUnauthorized)"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_auth_disabled_bypasses_check",
+      "source": "tests/test_web_auth.py:46::test_auth_disabled_bypasses_check",
+      "target": "BioQueueMonitor.web_auth.test_auth_disabled_bypasses_check",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiAuthenticationTests.cs (AuthDisabledBypassesCheckEntirely)"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_healthz_never_requires_auth",
+      "source": "tests/test_web_auth.py:53::test_healthz_never_requires_auth",
+      "target": "BioQueueMonitor.web_auth.test_healthz_never_requires_auth",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiAuthenticationTests.cs (HealthzNeverRequiresAuth); tests/BioQueueMonitor.IntegrationTests/HealthzEndpointTests.cs"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_config_page_also_requires_auth",
+      "source": "tests/test_web_auth.py:60::test_config_page_also_requires_auth",
+      "target": "BioQueueMonitor.web_auth.test_config_page_also_requires_auth",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/RazorPagesTests.cs (AuthenticatedRequestReturnsOk/UnauthenticatedRequestReturnsUnauthorized, route=/config)"
+    },
+    {
+      "id": "tests/test_web_auth.py::test_api_endpoints_require_auth",
+      "source": "tests/test_web_auth.py:67::test_api_endpoints_require_auth",
+      "target": "BioQueueMonitor.web_auth.test_api_endpoints_require_auth",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiAuthenticationTests.cs (NoCredentialsReturnsUnauthorizedWithChallengeHeader, /api/queues); tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs (GetConfigRequiresAuth, /api/config)"
+    },
+    {
+      "id": "tests/e2e/test_dlq_alert_flow.py::test_dlq_event_insertion_and_retrieval",
+      "source": "tests/e2e/test_dlq_alert_flow.py:14::test_dlq_event_insertion_and_retrieval",
+      "target": "BioQueueMonitor.dlq_alert_flow.test_dlq_event_insertion_and_retrieval",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs (DlqEventRepository insert/list round trip)"
+    },
+    {
+      "id": "tests/e2e/test_dlq_alert_flow.py::test_dlq_alert_dispatch",
+      "source": "tests/e2e/test_dlq_alert_flow.py:38::test_dlq_alert_dispatch",
+      "target": "BioQueueMonitor.dlq_alert_flow.test_dlq_alert_dispatch",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/E2EDlqAlertFlowTests.cs (DlqGrowthAcrossTwoPollCyclesFiresImmediatelyWithDeltaAndNotifies)"
+    },
+    {
+      "id": "tests/e2e/test_runtime_config_change_flow.py::test_config_change_updates_service",
+      "source": "tests/e2e/test_runtime_config_change_flow.py:11::test_config_change_updates_service",
+      "target": "BioQueueMonitor.runtime_config_change_flow.test_config_change_updates_service",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/E2ERuntimeConfigChangeFlowTests.cs (LoweringNoConsumerMinReadyMidTestChangesTheVeryNextPollCycleWithoutRestart); tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs (ConfigService save/reload)"
+    },
+    {
+      "id": "tests/e2e/test_runtime_config_change_flow.py::test_override_repo_disables_alerts",
+      "source": "tests/e2e/test_runtime_config_change_flow.py:30::test_override_repo_disables_alerts",
+      "target": "BioQueueMonitor.runtime_config_change_flow.test_override_repo_disables_alerts",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/E2EOverrideFlowTests.cs (DisablingAlertsViaOverrideSuppressesOneQueueButNotAnUnmatchedOneInTheSameCycle); tests/BioQueueMonitor.IntegrationTests/ApiConfigOverrideEndpointTests.cs (OverrideCreateWithAlertsEnabledFalsePersists)"
+    },
+    {
+      "id": "tests/e2e/test_scrape_failure_flow.py::test_scrape_failure_tracker_fires_alert",
+      "source": "tests/e2e/test_scrape_failure_flow.py:14::test_scrape_failure_tracker_fires_alert",
+      "target": "BioQueueMonitor.scrape_failure_flow.test_scrape_failure_tracker_fires_alert",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/E2EScrapeFailureFlowTests.cs (ConsecutiveScrapeFailuresFireWithoutSilentlyResolvingAnExistingFiringAlert); tests/BioQueueMonitor.UnitTests/RuleEngineTests.cs (ConsecutiveFailuresFireAtThresholdAsync)"
+    },
+    {
+      "id": "tests/e2e/test_scrape_failure_flow.py::test_scrape_failure_does_not_auto_resolve_existing_alerts",
+      "source": "tests/e2e/test_scrape_failure_flow.py:47::test_scrape_failure_does_not_auto_resolve_existing_alerts",
+      "target": "BioQueueMonitor.scrape_failure_flow.test_scrape_failure_does_not_auto_resolve_existing_alerts",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/E2EScrapeFailureFlowTests.cs (ConsecutiveScrapeFailuresFireWithoutSilentlyResolvingAnExistingFiringAlert); tests/BioQueueMonitor.UnitTests/AlertLifecycleCoordinatorTests.cs (FrozenPollLeavesExistingAlertsUntouched)"
+    },
+    {
+      "id": "tests/e2e/test_stuck_queue_alert_flow.py::test_alert_dispatch_to_fake_channel",
+      "source": "tests/e2e/test_stuck_queue_alert_flow.py:14::test_alert_dispatch_to_fake_channel",
+      "target": "BioQueueMonitor.stuck_queue_alert_flow.test_alert_dispatch_to_fake_channel",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs / DispatcherWorkerTests.cs (dispatch to FakeAlertChannel)"
+    },
+    {
+      "id": "tests/e2e/test_stuck_queue_alert_flow.py::test_batch_dispatch_with_multiple_alerts",
+      "source": "tests/e2e/test_stuck_queue_alert_flow.py:54::test_batch_dispatch_with_multiple_alerts",
+      "target": "BioQueueMonitor.stuck_queue_alert_flow.test_batch_dispatch_with_multiple_alerts",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.UnitTests/AlertDispatcherTests.cs (FiveNotificationsInsideWindowProduceOneSend)"
+    },
+    {
+      "id": "tests/integration/test_advisory_lock.py::test_advisory_lock_blocks_second_instance",
+      "source": "tests/integration/test_advisory_lock.py:11::test_advisory_lock_blocks_second_instance",
+      "target": "BioQueueMonitor.advisory_lock.test_advisory_lock_blocks_second_instance",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/PollPersistenceAndAdvisoryLockTests.cs (AdvisoryLockSecondHolderCannotAcquireUntilFirstReleases)"
+    },
+    {
+      "id": "tests/integration/test_advisory_lock.py::test_advisory_lock_sequential_acquire",
+      "source": "tests/integration/test_advisory_lock.py:37::test_advisory_lock_sequential_acquire",
+      "target": "BioQueueMonitor.advisory_lock.test_advisory_lock_sequential_acquire",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/PollPersistenceAndAdvisoryLockTests.cs (AdvisoryLockReacquireBySameHolderRemainsTrueWhileSessionOpen)"
+    },
+    {
+      "id": "tests/integration/test_config_roundtrip.py::test_config_roundtrip_save_and_reload",
+      "source": "tests/integration/test_config_roundtrip.py:11::test_config_roundtrip_save_and_reload",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_config_roundtrip.py::test_config_partial_update_preserves_unmodified_fields",
+      "source": "tests/integration/test_config_roundtrip.py:48::test_config_partial_update_preserves_unmodified_fields",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_config_version_compat.py::test_config_missing_newer_keys_fallback_to_defaults",
+      "source": "tests/integration/test_config_version_compat.py:16::test_config_missing_newer_keys_fallback_to_defaults",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_config_version_compat.py::test_config_unknown_extra_keys_silently_ignored",
+      "source": "tests/integration/test_config_version_compat.py:51::test_config_unknown_extra_keys_silently_ignored",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_config_version_compat.py::test_config_service_reload_with_version_mismatch",
+      "source": "tests/integration/test_config_version_compat.py:89::test_config_service_reload_with_version_mismatch",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_mgmt_client_live.py::test_mgmt_client_overview_parses_real_response",
+      "source": "tests/integration/test_mgmt_client_live.py:7::test_mgmt_client_overview_parses_real_response",
+      "target": "BioQueueMonitor.mgmt_client_live.test_mgmt_client_overview_parses_real_response",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/RabbitMqLiveTests.cs (OverviewParsesRealResponse)"
+    },
+    {
+      "id": "tests/integration/test_mgmt_client_live.py::test_mgmt_client_list_queues_parses_real_response",
+      "source": "tests/integration/test_mgmt_client_live.py:18::test_mgmt_client_list_queues_parses_real_response",
+      "target": "BioQueueMonitor.mgmt_client_live.test_mgmt_client_list_queues_parses_real_response",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/RabbitMqLiveTests.cs (ListQueuesParsesRealResponse)"
+    },
+    {
+      "id": "tests/integration/test_mgmt_client_live.py::test_mgmt_client_handles_dlq_queue",
+      "source": "tests/integration/test_mgmt_client_live.py:51::test_mgmt_client_handles_dlq_queue",
+      "target": "BioQueueMonitor.mgmt_client_live.test_mgmt_client_handles_dlq_queue",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/RabbitMqLiveTests.cs (HandlesDlqQueue)"
+    },
+    {
+      "id": "tests/integration/test_migrations.py::test_migrations_apply_cleanly",
+      "source": "tests/integration/test_migrations.py:9::test_migrations_apply_cleanly",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_migrations.py::test_migrations_are_idempotent",
+      "source": "tests/integration/test_migrations.py:35::test_migrations_are_idempotent",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_migrations.py::test_schema_migrations_table_has_one_row_per_migration",
+      "source": "tests/integration/test_migrations.py:51::test_schema_migrations_table_has_one_row_per_migration",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_repositories.py::test_alert_repo_insert_and_load",
+      "source": "tests/integration/test_repositories.py:15::test_alert_repo_insert_and_load",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_repositories.py::test_alert_repo_touch_notified",
+      "source": "tests/integration/test_repositories.py:52::test_alert_repo_touch_notified",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_repositories.py::test_config_repo_save_and_load",
+      "source": "tests/integration/test_repositories.py:90::test_config_repo_save_and_load",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/integration/test_repositories.py::test_dlq_event_repo_insert_and_increment",
+      "source": "tests/integration/test_repositories.py:122::test_dlq_event_repo_insert_and_increment",
+      "target": "BioQueueMonitor.IntegrationTests.DatabaseCompatibilityTests.PythonSchemaMigrationsAndConfigRoundTripRemainCompatible",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/DatabaseCompatibilityTests.cs"
+    },
+    {
+      "id": "tests/security/test_no_secret_leakage.py::test_smtp_password_never_in_config_response",
+      "source": "tests/security/test_no_secret_leakage.py:45::test_smtp_password_never_in_config_response",
+      "target": "BioQueueMonitor.no_secret_leakage.test_smtp_password_never_in_config_response",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs (GetConfigNeverContainsSmtpPasswordValueAndHintIsMaskedNotValue)"
+    },
+    {
+      "id": "tests/security/test_no_secret_leakage.py::test_smtp_password_never_in_config_page_html",
+      "source": "tests/security/test_no_secret_leakage.py:54::test_smtp_password_never_in_config_page_html",
+      "target": "BioQueueMonitor.no_secret_leakage.test_smtp_password_never_in_config_page_html",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/RazorPagesTests.cs (ConfigPageNeverContainsSecretValues, extended with SMTP marker)"
+    },
+    {
+      "id": "tests/security/test_no_secret_leakage.py::test_smtp_password_hint_shown_not_value",
+      "source": "tests/security/test_no_secret_leakage.py:63::test_smtp_password_hint_shown_not_value",
+      "target": "BioQueueMonitor.no_secret_leakage.test_smtp_password_hint_shown_not_value",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs (GetConfigNeverContainsSmtpPasswordValueAndHintIsMaskedNotValue)"
+    },
+    {
+      "id": "tests/security/test_no_secret_leakage.py::test_posting_smtp_password_is_silently_dropped",
+      "source": "tests/security/test_no_secret_leakage.py:75::test_posting_smtp_password_is_silently_dropped",
+      "target": "BioQueueMonitor.no_secret_leakage.test_posting_smtp_password_is_silently_dropped",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs (PostingSmtpPasswordIsSilentlyDroppedAndNeverAppearsInResponse)"
+    },
+    {
+      "id": "tests/security/test_no_secret_leakage.py::test_env_smtp_password_still_applies_after_drop",
+      "source": "tests/security/test_no_secret_leakage.py:90::test_env_smtp_password_still_applies_after_drop",
+      "target": "BioQueueMonitor.no_secret_leakage.test_env_smtp_password_still_applies_after_drop",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs (EnvSourcedSecretStillAppliesAfterPutAttemptsToDropIt, smtp_password case)"
+    },
+    {
+      "id": "tests/security/test_no_secret_leakage.py::test_unauthenticated_config_write_rejected",
+      "source": "tests/security/test_no_secret_leakage.py:102::test_unauthenticated_config_write_rejected",
+      "target": "BioQueueMonitor.no_secret_leakage.test_unauthenticated_config_write_rejected",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigCoreEndpointTests.cs (PutConfigRequiresAuth)"
+    },
+    {
+      "id": "tests/security/test_no_secret_leakage.py::test_unauthenticated_test_message_rejected",
+      "source": "tests/security/test_no_secret_leakage.py:117::test_unauthenticated_test_message_rejected",
+      "target": "BioQueueMonitor.no_secret_leakage.test_unauthenticated_test_message_rejected",
+      "status": "consolidated",
+      "evidence": "tests/BioQueueMonitor.IntegrationTests/ApiConfigTestSendEndpointTests.cs (TestMessageRequiresAuth)"
+    }
+  ]
+}

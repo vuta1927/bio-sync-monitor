@@ -1,7 +1,7 @@
 ---
 title: "Bio Queue Monitor — Cloud RabbitMQ Monitoring Service"
 description: "Self-coded Python service polling Cloud RabbitMQ Management API for stuck-queue + DLQ detection, with dedup/batched Telegram+email alerting and a simple web dashboard."
-status: in-progress
+status: completed
 priority: P1
 effort: 38h
 branch: main
@@ -14,6 +14,8 @@ created: 2026-08-14
 ## Overview
 
 Greenfield Python service. Polls **Cloud RabbitMQ Management HTTP API** only (no port-site agent, no shovel monitoring, no Prometheus/Grafana/Alertmanager). Detects (a) queues with backlog + zero consumers sustained N minutes, (b) new messages entering DLQs. Persists snapshots/events/alerts to Postgres. Alerts to Telegram (phase 4) + SMTP (phase 6) with dedup + state machine + batch window + repeat interval. Serves a server-rendered dashboard (6 screens incl. runtime **Config** editor) with queue table, DLQ timeline, alert history, daily/weekly reports.
+
+**Lifecycle note (2026-08-15):** implementation completed and retained as the behavioral reference. It is superseded for production by [the .NET 10 parity rewrite plan](../260815-0915-dotnet10-parity-rewrite/plan.md). No open dependency remains between the plans.
 
 **Design source of truth:** approved mockup `./visuals/dashboard-mockups.html` (6 screens: Overview, Queues, DLQ Events, Alerts, Reports, Config). UI work must match it; deviations need a note in the phase file.
 
