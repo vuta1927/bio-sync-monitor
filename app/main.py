@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
+from app.alerts.channels.smtp_channel import SmtpChannel
 from app.alerts.channels.telegram_channel import TelegramChannel
 from app.alerts.dispatcher import NotificationDispatcher
 from app.alerts.notification import Notification
@@ -80,7 +81,16 @@ async def lifespan(app: FastAPI):
         bot_token=settings.telegram_bot_token.get_secret_value(),
         default_chat_id=settings.telegram_chat_id,  # env fallback only; live chat id comes from cfg
     )
-    channels = {"telegram": telegram_channel}
+    smtp_channel = SmtpChannel(
+        host=settings.smtp_host,
+        port=settings.smtp_port,
+        username=settings.smtp_user,
+        password=settings.smtp_password.get_secret_value(),
+        from_addr=settings.smtp_from,
+        default_recipients=settings.smtp_recipients,  # env fallback; live recipients come from cfg
+        use_starttls=settings.smtp_starttls,
+    )
+    channels = {"telegram": telegram_channel, "smtp": smtp_channel}
     rate_limiters = {"telegram": RateLimiter(max_per_min=settings.telegram_max_msg_per_min)}
     dispatcher = NotificationDispatcher(
         config_service=config_service, settings=settings, alert_repo=alert_repo,

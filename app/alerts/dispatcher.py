@@ -36,12 +36,16 @@ RETRY_BACKOFFS = (1, 3, 9, None)  # None = final attempt, no further sleep
 def _target_for(channel_name: str, cfg) -> str | None:
     if channel_name == "telegram":
         return cfg.telegram_chat_id or None
-    return None  # SMTP (phase 06) extends this
+    if channel_name == "smtp":
+        return ", ".join(cfg.smtp_recipients) or None
+    return None
 
 
 def _channel_enabled(channel_name: str, cfg) -> bool:
     if channel_name == "telegram":
         return cfg.telegram_enabled
+    if channel_name == "smtp":
+        return cfg.smtp_enabled
     return True
 
 
@@ -119,21 +123,46 @@ class NotificationDispatcher:
             filtered, now, cfg.alert_repeat_interval_minutes, self._settings.display_timezone
         )
         alert_ids = [n.alert.id for n in filtered]
-        notified_ids: set[int] = set()
 
-        for channel_name, channel in self._channels.items():
-            if not _channel_enabled(channel_name, cfg):
+        enabled = [
+            (name, channel) for name, channel in self._channels.items()
+            if _channel_enabled(name, cfg)
+        ]
+        if not enabled:
+            return
+
+        # Concurrent across channels so a slow/failing channel (e.g. an SMTP
+        # relay timing out) never delays or blocks another channel's delivery.
+        # touch_notified fires once >=1 channel succeeds, per-channel success/
+        # failure is still recorded individually via _notification_repo.insert
+        # inside _send_one (one alert_notifications row per channel).
+        results = await asyncio.gather(
+            *(
+                self._send_all_texts(name, channel, texts, alert_ids, _target_for(name, cfg))
+                for name, channel in enabled
+            ),
+            return_exceptions=True,
+        )
+        any_success = False
+        for (name, _channel), result in zip(enabled, results, strict=True):
+            if isinstance(result, BaseException):
+                logger.error("channel %s raised unexpectedly during flush: %r", name, result)
                 continue
-            target = _target_for(channel_name, cfg)
-            channel_ok = True
-            for text in texts:
-                ok = await self._send_one(channel_name, channel, text, alert_ids, target)
-                channel_ok = channel_ok and ok
-            if channel_ok:
-                notified_ids.update(alert_ids)
+            if result:
+                any_success = True
 
-        if notified_ids:
-            await self._alert_repo.touch_notified(list(notified_ids), now)
+        if any_success:
+            await self._alert_repo.touch_notified(alert_ids, now)
+
+    async def _send_all_texts(
+        self, channel_name: str, channel: AlertChannel, texts: list[str],
+        alert_ids: list[int], target: str | None,
+    ) -> bool:
+        channel_ok = True
+        for text in texts:
+            ok = await self._send_one(channel_name, channel, text, alert_ids, target)
+            channel_ok = channel_ok and ok
+        return channel_ok
 
     async def _send_one(
         self, channel_name: str, channel: AlertChannel, text: str,

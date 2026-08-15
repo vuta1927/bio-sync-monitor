@@ -8,6 +8,7 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "httpx>=0.27",
     "asyncpg>=0.29",
+    "aiosmtplib>=3.0",
     "pydantic-settings>=2.4",
     "jinja2>=3.1",
     "tzdata>=2024.1; sys_platform == 'win32'",  # zoneinfo needs this on Windows
@@ -41,3 +42,8 @@ ignore = ["B008"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+markers = [
+    "integration: requires docker-compose.test.yml services",
+    "e2e: full app wiring, requires docker-compose.test.yml services",
+    "security: security-focused tests",
+]

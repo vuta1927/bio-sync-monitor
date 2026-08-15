@@ -39,12 +39,30 @@
           <span id="test-telegram-result" style="font-size:11px;color:var(--text-3)"></span>
         </div>
       </div>
-      <div style="border:1px solid var(--border);border-radius:var(--radius);padding:14px;opacity:.6">
+      <div style="border:1px solid var(--border);border-radius:var(--radius);padding:14px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
           <span>✉️</span><b style="font-size:12.5px">Email (SMTP)</b>
-          <span class="pill muted"><span class="d"></span>phase sau</span>
+          <span class="toggle cfg-toggle {{ 'on' if cfg.smtp_enabled }}" data-field="smtp_enabled" style="margin-left:auto"></span>
         </div>
-        <div class="fctl"><input class="input" placeholder="smtp.company.vn:587" disabled></div>
+        <div class="form-grid" style="grid-template-columns:100px 1fr;gap:8px 12px">
+          <div class="flabel" style="font-size:11.5px">SMTP host</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_host" data-type="str" style="min-width:180px" placeholder="smtp.company.vn" value="{{ cfg.smtp_host }}"></div>
+          <div class="flabel" style="font-size:11.5px">Port</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_port" data-type="int" style="width:70px" value="{{ cfg.smtp_port }}"></div>
+          <div class="flabel" style="font-size:11.5px">Mật khẩu</div>
+          <div class="fctl">
+            <span class="masked">{{ secrets_status.smtp_password.hint or '(chưa cấu hình)' }}</span>
+            <span class="pill muted"><span class="d"></span>env var</span>
+          </div>
+          <div class="flabel" style="font-size:11.5px">Gửi từ</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_from" data-type="str" style="min-width:180px" placeholder="alert@company.vn" value="{{ cfg.smtp_from }}"></div>
+          <div class="flabel" style="font-size:11.5px">Người nhận</div>
+          <div class="fctl"><input class="input cfg-field" data-field="smtp_recipients" data-type="list" style="min-width:180px" placeholder="a@company.vn, b@company.vn" value="{{ cfg.smtp_recipients | join(', ') }}"></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <button class="btn" id="test-smtp-btn" type="button">Gửi tin thử</button>
+          <span id="test-smtp-result" style="font-size:11px;color:var(--text-3)"></span>
+        </div>
       </div>
     </div>
   </div>

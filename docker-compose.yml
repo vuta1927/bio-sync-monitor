@@ -1,0 +1,73 @@
+# Production stack. `docker-compose.dev.yml` is dev-infra-only (used while the
+# app runs on the host); this file runs the built app image itself.
+#
+# Single instance by design: PollService acquires a Postgres advisory lock
+# (see app/poller/poll_service.py) so a second instance would sit idle rather
+# than double-poll/double-alert. That lock is the REAL enforcement — `deploy.
+# replicas` below is Swarm-only and has no effect under plain `docker compose
+# up`/`up -d` (this file targets plain Compose, not a Swarm stack); it is left
+# here purely as intent-documentation. Do not run a second `docker compose up`
+# against the same .env/database expecting the lock to make it a no-op cluster
+# member — it will start and then idle-loop retrying the lock, wasting a
+# container, not silently do nothing. Scale by giving the container more
+# resources, not by running two.
+#
+# Architecture: this service should sit behind a reverse proxy (nginx/caddy)
+# terminating TLS; the dashboard must never be exposed on plain HTTP publicly.
+# No proxy container is defined here — add one on the host or in front of this
+# stack per docs/deployment-guide.md.
+services:
+  bio-queue-monitor:
+    build: .
+    image: bio-queue-monitor:latest
+    env_file: .env
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bioqueue
+      POSTGRES_USER: bioqueue
+      POSTGRES_PASSWORD: bioqueue-prod # override via .env / secrets in production
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bioqueue -d bioqueue"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # --- To use an external managed Postgres instead of the local `postgres`
+  # service above: remove the `postgres` service and the `depends_on` block
+  # on `bio-queue-monitor`, then point DATABASE_URL in `.env` at the managed
+  # instance, e.g.:
+  #
+  # bio-queue-monitor:
+  #   build: .
+  #   image: bio-queue-monitor:latest
+  #   env_file: .env  # DATABASE_URL=postgresql://user:pass@managed-host:5432/bioqueue
+  #   restart: unless-stopped
+  #   deploy:
+  #     replicas: 1
+  #   ports:
+  #     - "8080:8080"
+  #   logging:
+  #     driver: json-file
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+
+volumes:
+  pgdata:
