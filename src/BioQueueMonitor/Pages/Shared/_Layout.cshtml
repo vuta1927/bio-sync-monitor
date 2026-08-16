@@ -8,10 +8,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>@nav.Title</title>
 <link rel="stylesheet" href="/app.css">
+<script>
+  // Blocking, before first paint: apply the saved/system theme so there is no
+  // flash of the wrong theme. Kept inline (not in app.js) specifically so it
+  // runs before CSS renders — theme.js only handles the toggle click.
+  (function () {
+    var saved = localStorage.getItem("theme");
+    var theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
 </head>
 <body>
 <aside class="sidebar">
-  <div class="logo"><b>bio-queue-monitor</b><small>RabbitMQ Cloud</small></div>
+  <div class="logo">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div><b>bio-queue-monitor</b><small>RabbitMQ Cloud</small></div>
+      <button type="button" id="theme-toggle-btn" class="theme-toggle" title="Đổi giao diện sáng/tối" aria-label="Đổi giao diện sáng/tối">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </div>
   <nav class="nav">
     <a href="/" class="@(nav.Active == "overview" ? "active" : "")">🏠 Tổng quan</a>
     <a href="/queues" class="@(nav.Active == "queues" ? "active" : "")">📬 Queues</a>
@@ -28,6 +46,7 @@
 <div class="main">
 @RenderBody()
 </div>
+<script src="/theme.js"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
